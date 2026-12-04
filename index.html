@@ -169,6 +169,7 @@ body.hasbbar{padding-bottom:90px;padding-bottom:calc(90px + env(safe-area-inset-
 .sttab th{font-size:12px;color:#6b7280;font-weight:600;text-align:right;padding:4px}
 .sttab td{border-top:1px solid #e5e7eb;padding:7px 4px;text-align:right;vertical-align:top}
 .sttab td:first-child{text-align:left;font-weight:600}
+.chips2 button.tplc{border-style:solid}.chips2 button.tplc.on{background:#2457c5;color:#fff;border-color:#2457c5;font-weight:600}
 button.stl{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 button.stl:active{background:#e6eaf2}
 .stl .ed{color:#2457c5;font-size:13px;margin-left:4px}
@@ -258,13 +259,27 @@ function defaultSettings() {
     elecCol: 'электронные', elecMark: 'да',
     city: 'Новосибирск', gardenPrefix: 'ДС', rowOrder: 'child', keepOn: true,
     kidsSheet: false, staffDisc: 50,
-    // постоянные статьи расходов (для подсчёта заработка в «Итогах»); у товаров — себестоимость печати cost / costUnit
-    expenses: [
-      { id: 'e_sad', name: 'Процент саду', value: 0, unit: 'pct', per: 'shoot', noStaff: true },
-      { id: 'e_ret', name: 'Ретушь сюжета', value: 33, unit: 'rub', per: 'plot' },
-      { id: 'e_reto', name: 'Ретушь общей', value: 330, unit: 'rub', per: 'obsh' }
-    ]
+    // шаблоны расходов (для подсчёта заработка в «Итогах»): себестоимость печати по товарам + статьи расходов;
+    // у каждой съёмки свой выбранный шаблон (sh.costTpl), новые съёмки — шаблон по умолчанию
+    costTpls: [newCostTpl('t1', 'Основной')], costTplDef: 't1'
   };
+}
+function defaultExpenses() {
+  return [
+    { id: 'e_sad', name: 'Процент саду', value: 0, unit: 'pct', per: 'shoot', noStaff: true },
+    { id: 'e_ret', name: 'Ретушь сюжета', value: 33, unit: 'rub', per: 'plot' },
+    { id: 'e_reto', name: 'Ретушь общей', value: 330, unit: 'rub', per: 'obsh' }
+  ];
+}
+function newCostTpl(id, name) { return { id: id, name: name, costs: {}, expenses: defaultExpenses() }; }
+// старые данные (до шаблонов): себестоимость у товаров и settings.expenses -> шаблон «Основной»
+function migrateSettings(st) {
+  if (st.costTpls && st.costTpls.length) return;
+  var t = newCostTpl('t1', 'Основной');
+  if (st.expenses) t.expenses = st.expenses;
+  (st.products || []).forEach(function (p) { if (+p.cost) t.costs[p.id] = { v: +p.cost, u: p.costUnit === 'pct' ? 'pct' : 'rub' }; delete p.cost; delete p.costUnit; });
+  delete st.expenses;
+  st.costTpls = [t]; st.costTplDef = 't1';
 }
 
 // ---------------- хранение ----------------
@@ -275,6 +290,7 @@ function loadDB() {
   if (!s && HAS_ANDROID) { try { s = Android.loadState(); } catch (e) {} }
   try { db = s ? JSON.parse(s) : null; } catch (e) { db = null; }
   if (!db || !db.settings) db = { v: 1, settings: defaultSettings(), shoots: [], last: null };
+  migrateSettings(db.settings);
   var d = defaultSettings();
   for (var k in d) if (db.settings[k] === undefined) db.settings[k] = d[k];
   if (!db.shoots) db.shoots = [];
@@ -554,20 +570,25 @@ function vSettings() {
   } else if (sec.id === 'cost') {
     h += '<div class="muted small" style="margin:0 4px 10px">Расходы нужны только для подсчёта заработка в 📊 Итогах съёмки — в таблицу для ретушёра они не попадают. ' +
       'Разовые расходы конкретной съёмки (доставка, дорога) добавляются прямо в 📊 Итогах.</div>';
+    var tp = curTpl();
+    h += '<div class="card"><h2>Шаблон расходов</h2><div class="muted small" style="margin:4px 0 8px">Разные условия — разные шаблоны (например, «Типография здесь» и «Типография в другом городе»). В 📊 Итогах каждой съёмки выбирается, по какому шаблону считать.</div><div class="chips2">';
+    s.costTpls.forEach(function (t) { h += '<button class="tplc' + (t.id === tp.id ? ' on' : '') + '" data-act="tplPick" data-id="' + t.id + '">' + esc(t.name) + (t.id === s.costTplDef ? ' ★' : '') + '</button>'; });
+    h += '</div><div class="acts"><button class="btn sm" data-act="tplNew">+ Новый</button><button class="btn sm" data-act="tplCopy">⧉ Копировать</button><button class="btn sm" data-act="tplMenu">⋯ Ещё</button></div>' +
+      '<div class="muted small">Ниже — настройки шаблона «<b>' + esc(tp.name) + '</b>»' + (tp.id === s.costTplDef ? ' (★ по умолчанию для новых съёмок)' : '') + '.</div></div>';
     h += '<div class="card"><h2>🖨 Печать — себестоимость 1 шт</h2><div class="muted small" style="margin:4px 0 6px">Сколько вам стоит напечатать одну штуку: в рублях или в процентах от цены для родителей. 0 — не учитывать.</div>';
     var used = usedProducts();
     s.products.forEach(function (p) {
       if (!p.on && !used[p.id]) return;
       h += '<div class="pcost"><div class="n">' + esc(p.label) + '<small>цена ' + money(p.price) + '</small></div>' +
-        '<input type="text" inputmode="decimal" data-pc="cost" data-id="' + p.id + '" value="' + (+p.cost || 0) + '">' +
-        '<select data-pc="costUnit" data-id="' + p.id + '">' + setOpt([['rub', '₽'], ['pct', '% от цены']], p.costUnit === 'pct' ? 'pct' : 'rub') + '</select></div>';
+        '<input type="text" inputmode="decimal" data-pc="v" data-id="' + p.id + '" value="' + fnum(((tp.costs || {})[p.id] || {}).v) + '">' +
+        '<select data-pc="u" data-id="' + p.id + '">' + setOpt([['rub', '₽'], ['pct', '% от цены']], ((tp.costs || {})[p.id] || {}).u === 'pct' ? 'pct' : 'rub') + '</select></div>';
     });
     h += '</div>';
     h += '<div class="card"><h2>📋 Статьи расходов</h2><div class="muted small" style="margin:4px 0 6px">Применяются к каждой съёмке. Для отдельной съёмки сумму можно поменять в 📊 Итогах (нажать на строку).</div>';
-    (s.expenses || []).forEach(function (e, i) {
+    (tp.expenses || []).forEach(function (e, i) {
       h += '<div class="crow"><div class="l1"><input type="text" data-ex="name" data-i="' + i + '" value="' + esc(e.name) + '" placeholder="Название, например «Процент саду»">' +
         '<button data-act="exDel" data-i="' + i + '">🗑</button></div>' +
-        '<div class="l2"><input type="text" inputmode="decimal" data-ex="value" data-i="' + i + '" value="' + (+e.value || 0) + '">' +
+        '<div class="l2"><input type="text" inputmode="decimal" data-ex="value" data-i="' + i + '" value="' + fnum(e.value) + '">' +
         '<select data-ex="unit" data-i="' + i + '">' + setOpt([['rub', '₽'], ['pct', '%']], e.unit === 'pct' ? 'pct' : 'rub') + '</select>' +
         '<select data-ex="per" data-i="' + i + '">' + setOpt(Object.keys(PER).map(function (k) { return [k, e.unit === 'pct' ? PCT_BASE[k] : PER[k]]; }), e.per || 'shoot') + '</select></div>' +
         (e.unit === 'pct' ? '<label class="ck"><input type="checkbox" data-ex="noStaff" data-i="' + i + '"' + (e.noStaff ? ' checked' : '') + '>не считать с заказов детей сотрудников</label>' : '') +
@@ -734,6 +755,7 @@ A.sfOk = function () {
   if (!f.garden) { toast('Впишите название детского сада'); return; }
   if (o.id) { var sh = curShoot(); sh.garden = f.garden; sh.place = f.place; sh.date = f.date; popOv(); go(); return; }
   var nsh = { id: uid(), created: Date.now(), garden: f.garden, city: f.city, place: f.place, date: f.date, note: '', groups: [], recent: [] };
+  nsh.costTpl = defTpl().id;
   DB.shoots.push(nsh); UI.shootId = nsh.id; UI.groupId = null; UI.ov = []; go('group');
   pushOv({ type: 'newGroup' });
 };
@@ -935,11 +957,13 @@ document.addEventListener('change', function (e) {
     else p[t.dataset.pf] = t.value.trim();
     save(); if (t.dataset.pf === 'on' || t.dataset.pf === 'kind') render();
   } else if (t.dataset.pc) {
-    var pc = prod(t.dataset.id); if (!pc) return;
-    if (t.dataset.pc === 'cost') pc.cost = numVal(t.value); else pc.costUnit = t.value;
+    var ct = curTpl(); ct.costs = ct.costs || {};
+    var cc = ct.costs[t.dataset.id] || { v: 0, u: 'rub' };
+    if (t.dataset.pc === 'v') cc.v = numVal(t.value); else cc.u = t.value;
+    if (cc.v) ct.costs[t.dataset.id] = cc; else if (t.dataset.pc === 'v') delete ct.costs[t.dataset.id]; else ct.costs[t.dataset.id] = cc;
     save();
   } else if (t.dataset.ex) {
-    var e2 = (s.expenses || [])[+t.dataset.i], f = t.dataset.ex; if (!e2) return;
+    var e2 = (curTpl().expenses || [])[+t.dataset.i], f = t.dataset.ex; if (!e2) return;
     if (f === 'value') e2.value = numVal(t.value);
     else if (f === 'noStaff') e2.noStaff = t.checked;
     else if (f === 'name') e2.name = t.value.trim();
@@ -962,12 +986,52 @@ A.setBack = function () { if (UI.sec) { UI.sec = null; render(); window.scrollTo
 A.exAdd = function () {
   textBox('Новая статья расходов', '', function (v) {
     if (!v) return;
-    S().expenses.push({ id: 'e' + uid(), name: v, value: 0, unit: 'rub', per: 'shoot' });
+    curTpl().expenses.push({ id: 'e' + uid(), name: v, value: 0, unit: 'rub', per: 'shoot' });
     save(); render(); toast('Добавлено. Укажите сумму или процент');
   }, { sub: 'Например: «Аренда фона», «Процент администратору». Сумму, ₽ или %, и за что считать — укажите ниже.' });
 };
+// ---- шаблоны расходов ----
+function curTpl() { return tplById(UI.tplId) || defTpl(); }
+function tplName(base) {
+  var n = base, i = 2, has = function (x) { return S().costTpls.some(function (t) { return t.name === x; }); };
+  while (has(n)) n = base + ' ' + i++;
+  return n;
+}
+A.tplPick = function (d) { UI.tplId = d.id; render(); };
+A.tplNew = function () {
+  textBox('Новый шаблон расходов', tplName('Новый шаблон'), function (v) {
+    if (!v) return;
+    var t = newCostTpl('t' + uid(), tplName(v)); S().costTpls.push(t); UI.tplId = t.id;
+    save(); render(); toast('Шаблон «' + t.name + '» создан с начальными статьями — укажите печать и суммы');
+  }, { sub: 'Чистый шаблон: печать не указана, стандартные статьи (процент саду, ретушь). Чтобы взять за основу существующий — «⧉ Копировать».' });
+};
+A.tplCopy = function () {
+  var src = curTpl();
+  textBox('Копия шаблона «' + src.name + '»', tplName(src.name + ' (копия)'), function (v) {
+    if (!v) return;
+    var t = JSON.parse(JSON.stringify(src)); t.id = 't' + uid(); t.name = tplName(v);
+    S().costTpls.push(t); UI.tplId = t.id;
+    save(); render(); toast('Скопировано в «' + t.name + '» — меняйте, исходный шаблон не изменится');
+  }, { sub: 'Новый шаблон получит всю печать и статьи расходов из «' + src.name + '». Как назвать копию?' });
+};
+A.tplMenu = function () {
+  var t = curTpl(), s = S();
+  var items = [{ label: '✎ Переименовать «' + t.name + '»', fn: function () {
+    textBox('Название шаблона', t.name, function (v) { if (v && v !== t.name) { t.name = tplName(v); save(); render(); } });
+  } }];
+  if (s.costTplDef !== t.id) items.push({ label: '★ По умолчанию для новых съёмок', fn: function () { s.costTplDef = t.id; save(); render(); toast('Новые съёмки считаются по «' + t.name + '»'); } });
+  if (s.costTpls.length > 1) items.push({ label: '🗑 Удалить шаблон', danger: true, fn: function () {
+    confirmBox('Удалить шаблон «' + t.name + '»? Съёмки, которые считались по нему, будут считаться по шаблону по умолчанию.', function () {
+      s.costTpls = s.costTpls.filter(function (x) { return x.id !== t.id; });
+      if (s.costTplDef === t.id) s.costTplDef = s.costTpls[0].id;
+      DB.shoots.forEach(function (sh) { if (sh.costTpl === t.id) delete sh.costTpl; });
+      UI.tplId = null; save(); render();
+    }, { danger: true, okLabel: 'Удалить' });
+  } });
+  pushOv({ type: 'menu', title: 'Шаблон «' + t.name + '»', items: items });
+};
 A.exDel = function (d) {
-  var l = S().expenses, e = l[+d.i];
+  var l = curTpl().expenses, e = l[+d.i];
   confirmBox('Удалить статью «' + (e.name || 'без названия') + '»?', function () { l.splice(+d.i, 1); save(); render(); }, { danger: true, okLabel: 'Удалить' });
 };
 function usedProducts() {
@@ -1063,7 +1127,10 @@ function shootStats(sh) {
   return T;
 }
 // ---- расходы и заработок ----
-function unitCost(p) { var c = +p.cost || 0; return p.costUnit === 'pct' ? (+p.price || 0) * c / 100 : c; }
+function tplById(id) { var l = S().costTpls; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+function defTpl() { return tplById(S().costTpls && S().costTplDef) || S().costTpls[0]; }
+function tplOf(sh) { return (sh && tplById(sh.costTpl)) || defTpl(); }
+function unitCost(p, tpl) { var c = (tpl.costs || {})[p.id], v = c ? +c.v || 0 : 0; return c && c.u === 'pct' ? (+p.price || 0) * v / 100 : v; }
 // значение статьи для съёмки: своё для этой съёмки (если меняли в итогах) или из настроек
 function expValue(sh, e) { var ov = sh.costOv || {}; return ov[e.id] != null ? ov[e.id] : (+e.value || 0); }
 function expAmount(e, v, T) {
@@ -1076,10 +1143,11 @@ function expAmount(e, v, T) {
 }
 function shootCosts(sh, T) {
   var R = { print: 0, printQty: 0, lines: [], total: 0 };
-  S().products.forEach(function (p) { var P = T.prod[p.id]; if (P && unitCost(p)) { R.print += P.q * unitCost(p); R.printQty += P.q; } });
-  (S().expenses || []).forEach(function (e) {
+  var tpl = tplOf(sh); R.tpl = tpl;
+  S().products.forEach(function (p) { var P = T.prod[p.id], uc = unitCost(p, tpl); if (P && uc) { R.print += P.q * uc; R.printQty += P.q; } });
+  (tpl.expenses || []).forEach(function (e) {
     var v = expValue(sh, e), m = expAmount(e, v, T);
-    if (!v && (sh.costOv || {})[e.id] == null) return;
+    if (!m && (sh.costOv || {})[e.id] == null) return; // ноль (не указано или нечего считать, например нет общих) — строку не показываем
     var cnt = e.unit === 'pct' ? '' : (e.per === 'plot' ? T.plots + ' ' + plural(T.plots, 'сюжет', 'сюжета', 'сюжетов') : e.per === 'obsh' ? T.obGroups + ' ' + plural(T.obGroups, 'общая', 'общие', 'общих') : e.per === 'kid' ? T.kids + ' ' + plural(T.kids, 'ребёнок', 'ребёнка', 'детей') : '');
     R.lines.push({ name: e.name || 'Расход', m: m, sub: (e.unit === 'pct' ? fnum(v) + ' %' : money(v) + (cnt ? ' × ' + cnt : '')) + ((sh.costOv || {})[e.id] != null ? ' · для этой съёмки' : ''), act: 'costOv', id: e.id });
   });
@@ -1099,7 +1167,8 @@ function vStats() {
   // заработок: выручка − печать − статьи расходов (из настроек) − расходы этой съёмки
   var C = shootCosts(sh, T);
   var bl = function (l) { return '<button class="stl neg" data-act="' + l.act + '" data-id="' + l.id + '"><span>' + esc(l.name) + '<br><span class="muted small">' + esc(l.sub) + ' <span class="ed">✎</span></span></span><b>− ' + money(l.m) + '</b></button>'; };
-  h += '<h3>💰 Заработок</h3><div class="stbox">';
+  h += '<h3>💰 Заработок</h3><div class="stbox">' +
+    '<button class="stl" data-act="tplSwitch"><span>Шаблон расходов<br><span class="muted small">нажмите, чтобы выбрать другой</span></span><b style="color:#2457c5">' + esc(C.tpl.name) + ' ▾</b></button>';
   if (T.staffDisc) h += line('Скидка сотрудникам (' + T.staff + ' ' + plural(T.staff, 'ребёнок', 'ребёнка', 'детей') + ', −' + (+S().staffDisc || 0) + ' %)', '− ' + money(T.staffDisc), 'neg');
   h += line('Выручка', money(T.rev));
   if (C.print) h += line('Печать (' + C.printQty + ' шт)', '− ' + money(C.print), 'neg');
@@ -1107,8 +1176,8 @@ function vStats() {
   h += '<button class="stadd" data-act="costAdd">+ Расход этой съёмки (доставка, дорога…)</button>';
   var net = T.rev - C.total;
   h += line('Расходы всего', '− ' + money(C.total), 'neg') + line('Чистыми', (net < 0 ? '− ' : '') + money(Math.abs(net)), 'tot net' + (net < 0 ? ' minus' : '')) +
-    '<button class="btn sm" style="margin-top:6px" data-act="costSettings">⚙ Себестоимость печати и постоянные расходы</button>' +
-    (!C.print ? '<div class="muted small" style="margin-top:4px">Себестоимость печати не указана — укажите её в ⚙ → Расходы.</div>' : '') + '</div>';
+    '<button class="btn sm" style="margin-top:6px" data-act="costSettings">⚙ Изменить шаблон «' + esc(C.tpl.name) + '»</button>' +
+    (!C.print ? '<div class="muted small" style="margin-top:4px">В шаблоне «' + esc(C.tpl.name) + '» не указана себестоимость печати — ⚙ → Расходы.</div>' : '') + '</div>';
   h += '<div class="stbox">' + line('Детей с заказом', T.kids) + line('Сюжетов', T.plots + (T.pend ? ' <span class="muted small">(снято ' + T.shot + ')</span>' : '')) +
     line('Средний заказ ребёнка', money(T.kids ? T.sum / T.kids : 0)) + (S().threshold > 0 ? line('🎁 От порога ' + money(S().threshold), T.gifts + ' ' + plural(T.gifts, 'ребёнок', 'ребёнка', 'детей')) : '') +
     line('Кадров для общих', T.obFrames) + '</div>';
@@ -1144,11 +1213,20 @@ function vCostForm(o) {
     '<div class="acts">' + (o.i != null ? '<button class="btn danger" data-act="costDel">Удалить</button>' : '<button class="btn" data-act="ovClose">Отмена</button>') + '<button class="btn primary" data-act="costOk">Готово</button></div>';
   return h;
 }
-A.costSettings = function () { UI.ov = []; UI.sec = 'cost'; go('settings'); };
+A.costSettings = function () { var sh = curShoot(); UI.tplId = tplOf(sh).id; UI.ov = []; UI.sec = 'cost'; go('settings'); };
+A.tplSwitch = function () {
+  var sh = curShoot(), cur = tplOf(sh);
+  pushOv({ type: 'menu', title: 'По какому шаблону считать эту съёмку', items: S().costTpls.map(function (t) {
+    return { label: (t.id === cur.id ? '✓ ' : '    ') + t.name + (t.id === S().costTplDef ? ' ★' : ''), fn: function () {
+      sh.costTpl = t.id;
+      save(); renderOv();
+    } };
+  }) });
+};
 A.costAdd = function () { pushOv({ type: 'cost', mode: 'shoot', i: null, name: '', value: '', unit: 'rub' }); };
 A.costEdit = function (d) { var c = (curShoot().costs || [])[+d.id]; if (c) pushOv({ type: 'cost', mode: 'shoot', i: +d.id, name: c.name, value: c.value, unit: c.unit }); };
 A.costOv = function (d) {
-  var sh = curShoot(), e = null; (S().expenses || []).forEach(function (x) { if (x.id === d.id) e = x; }); if (!e) return;
+  var sh = curShoot(), e = null; (tplOf(sh).expenses || []).forEach(function (x) { if (x.id === d.id) e = x; }); if (!e) return;
   var has = (sh.costOv || {})[e.id] != null;
   pushOv({ type: 'cost', mode: 'ov', exp: e, value: expValue(sh, e), has: has });
 };
@@ -1219,7 +1297,7 @@ function importBackup(inp) {
     if (!db || !db.shoots || !db.settings) { toast('Это не файл копии'); return; }
     confirmBox('В копии ' + db.shoots.length + ' ' + plural(db.shoots.length, 'съёмка', 'съёмки', 'съёмок') + '. Добавить их к текущим (одинаковые заменятся) и взять настройки из копии?', function () {
       db.shoots.forEach(function (s) { DB.shoots = DB.shoots.filter(function (x) { return x.id !== s.id; }); DB.shoots.push(s); });
-      DB.settings = db.settings; var d0 = defaultSettings(); for (var k in d0) if (DB.settings[k] === undefined) DB.settings[k] = d0[k];
+      migrateSettings(db.settings); DB.settings = db.settings; var d0 = defaultSettings(); for (var k in d0) if (DB.settings[k] === undefined) DB.settings[k] = d0[k];
       save(); render(); toast('Копия загружена');
     }, { okLabel: 'Загрузить' });
   };
