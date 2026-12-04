@@ -258,7 +258,7 @@ function defaultSettings() {
     plots: 16, maxQty: 5, groupNums: 18, threshold: 1390,
     elecCol: 'электронные', elecMark: 'да',
     city: 'Новосибирск', gardenPrefix: 'ДС', rowOrder: 'child', keepOn: true,
-    kidsSheet: false, staffDisc: 50,
+    kidsSheet: false, profitSheet: false, staffDisc: 50,
     // шаблоны расходов (для подсчёта заработка в «Итогах»): себестоимость печати по товарам + статьи расходов;
     // у каждой съёмки свой выбранный шаблон (sh.costTpl), новые съёмки — шаблон по умолчанию
     costTpls: [newCostTpl('t1', 'Основной')], costTplDef: 't1'
@@ -607,6 +607,7 @@ function vSettings() {
   } else if (sec.id === 'xlsx') {
     h += '<div class="card">' +
       '<div class="setl" style="border-top:0"><span>Лист «По детям» с ценами и суммами<br><span class="muted small">Выключено — ретушёр не видит цен. В таблице остаются только кадры, размеры, количество, примечания и общие.</span></span><input type="checkbox" class="sw" data-st="kidsSheet"' + (s.kidsSheet ? ' checked' : '') + '></div>' +
+      '<div class="setl"><span>Лист «Итоги и заработок»<br><span class="muted small">Выручка, печать, расходы по шаблону съёмки и «Чистыми» — формулами. Для себя: ретушёру не отправлять с этой галочкой.</span></span><input type="checkbox" class="sw" data-st="profitSheet"' + (s.profitSheet ? ' checked' : '') + '></div>' +
       '<div class="setl"><span>Столбец для отметки «эл. версии в подарок»</span><input type="text" data-st="elecCol" value="' + esc(s.elecCol) + '"></div>' +
       '<div class="setl"><span>Что писать в отметке</span><input type="text" data-st="elecMark" value="' + esc(s.elecMark) + '"></div>' +
       '<div class="setl"><span>Порядок строк в таблице</span><select data-st="rowOrder"><option value="child"' + (s.rowOrder === 'child' ? ' selected' : '') + '>по детям</option><option value="frame"' + (s.rowOrder === 'frame' ? ' selected' : '') + '>по номерам кадров</option></select></div></div>';
@@ -977,6 +978,7 @@ document.addEventListener('change', function (e) {
     else if (k === 'staffDisc') s.staffDisc = Math.min(100, numVal(t.value));
     else s[k] = t.value.trim();
     save();
+    if (topOv() && topOv().type === 'export') renderOv();
   } else if (t.dataset.cf) {
     var oc = topOv(); if (oc && oc.type === 'cost') oc.unit = t.value;
   } else if (t.id === 'file-import') importBackup(t);
@@ -1142,18 +1144,22 @@ function expAmount(e, v, T) {
   return v * (per === 'plot' ? T.plots : per === 'obsh' ? T.obGroups : per === 'kid' ? T.kids : 1);
 }
 function shootCosts(sh, T) {
-  var R = { print: 0, printQty: 0, lines: [], total: 0 };
+  var R = { print: 0, printQty: 0, printRows: [], lines: [], total: 0 };
   var tpl = tplOf(sh); R.tpl = tpl;
-  S().products.forEach(function (p) { var P = T.prod[p.id], uc = unitCost(p, tpl); if (P && uc) { R.print += P.q * uc; R.printQty += P.q; } });
+  S().products.forEach(function (p) {
+    var P = T.prod[p.id], uc = unitCost(p, tpl), c = (tpl.costs || {})[p.id];
+    if (P && uc) { R.print += P.q * uc; R.printQty += P.q; R.printRows.push({ p: p, q: P.q, uc: uc, pct: c && c.u === 'pct' ? +c.v : 0 }); }
+  });
   (tpl.expenses || []).forEach(function (e) {
     var v = expValue(sh, e), m = expAmount(e, v, T);
     if (!m && (sh.costOv || {})[e.id] == null) return; // ноль (не указано или нечего считать, например нет общих) — строку не показываем
     var cnt = e.unit === 'pct' ? '' : (e.per === 'plot' ? T.plots + ' ' + plural(T.plots, 'сюжет', 'сюжета', 'сюжетов') : e.per === 'obsh' ? T.obGroups + ' ' + plural(T.obGroups, 'общая', 'общие', 'общих') : e.per === 'kid' ? T.kids + ' ' + plural(T.kids, 'ребёнок', 'ребёнка', 'детей') : '');
-    R.lines.push({ name: e.name || 'Расход', m: m, sub: (e.unit === 'pct' ? fnum(v) + ' %' : money(v) + (cnt ? ' × ' + cnt : '')) + ((sh.costOv || {})[e.id] != null ? ' · для этой съёмки' : ''), act: 'costOv', id: e.id });
+    R.lines.push({ name: e.name || 'Расход', m: m, sub: (e.unit === 'pct' ? fnum(v) + ' %' : money(v) + (cnt ? ' × ' + cnt : '')) + ((sh.costOv || {})[e.id] != null ? ' · для этой съёмки' : ''), act: 'costOv', id: e.id, e: e, v: v,
+      cntN: e.per === 'plot' ? T.plots : e.per === 'obsh' ? T.obGroups : e.per === 'kid' ? T.kids : 1 });
   });
   (sh.costs || []).forEach(function (c, i) {
     var v = +c.value || 0, m = c.unit === 'pct' ? T.rev * v / 100 : v;
-    R.lines.push({ name: c.name || 'Расход', m: m, sub: (c.unit === 'pct' ? fnum(v) + ' % от чека · ' : '') + 'только эта съёмка', act: 'costEdit', id: String(i) });
+    R.lines.push({ name: c.name || 'Расход', m: m, sub: (c.unit === 'pct' ? fnum(v) + ' % от чека · ' : '') + 'только эта съёмка', act: 'costEdit', id: String(i), c: c, v: v });
   });
   R.total = R.print; R.lines.forEach(function (l) { R.total += l.m; });
   return R;
@@ -1250,6 +1256,11 @@ function vExport() {
   var h = '<h4>Таблица для ретушёра</h4><div class="sub">' + esc(fileNameOf(sh)) + '</div>';
   h += '<div class="okbox">В таблицу попадут: <b>' + rep.rows + '</b> ' + plural(rep.rows, 'кадр', 'кадра', 'кадров') + ', детей: ' + rep.kids + ', групп: ' + rep.groups +
     (rep.gifts ? '<br>🎁 Эл. версии в подарок: ' + rep.gifts + ' ' + plural(rep.gifts, 'ребёнок', 'ребёнка', 'детей') + ' (отметка в столбце «' + esc(S().elecCol) + '»)' : '') + '</div>';
+  // листы с деньгами — галочки прямо здесь (те же, что в ⚙ → «Таблица для ретушёра», запоминаются)
+  h += '<div class="stbox"><b>Добавить в таблицу листы с деньгами:</b>' +
+    '<label class="setl" style="border-top:0"><span>«По детям» — цены и суммы по каждому ребёнку</span><input type="checkbox" class="sw" data-st="kidsSheet"' + (S().kidsSheet ? ' checked' : '') + '></label>' +
+    '<label class="setl"><span>«Итоги и заработок» — выручка, расходы, чистыми</span><input type="checkbox" class="sw" data-st="profitSheet"' + (S().profitSheet ? ' checked' : '') + '></label>' +
+    '<div class="muted small">' + (S().kidsSheet || S().profitSheet ? '⚠ Ретушёру лучше отправлять без этих листов.' : 'Сейчас таблица только для ретушёра — без цен.') + '</div></div>';
   if (rep.pending.length) h += '<div class="warnbox"><b>Не сняты — в таблицу не попадут (' + rep.pending.length + '):</b><br>' + rep.pending.slice(0, 12).map(esc).join('<br>') + (rep.pending.length > 12 ? '<br>…' : '') + '</div>';
   if (rep.dups.length) h += '<div class="warnbox"><b>Один кадр записан несколько раз:</b><br>' + rep.dups.map(esc).join('<br>') + '</div>';
   if (rep.noFrames.length) h += '<div class="warnbox"><b>Заказаны общие, но нет кадров для общего фото:</b> ' + rep.noFrames.map(esc).join(', ') + '</div>';
@@ -1407,7 +1418,7 @@ function buildOrderXlsx(sh) {
   }
 
   // ---- лист «По детям»: суммы и порог формулами (по галочке в настройках: ретушёру цены не нужны) ----
-  if (!s.kidsSheet) return buildXlsx(sheets);
+  if (!s.kidsSheet) { if (s.profitSheet) sheets.push(profitSheet(sh)); return buildXlsx(sheets); }
   var mains = cols.filter(function (c) { return c.main; }).map(function (c) { return c.main; });
   // столбцы общих на листе «По детям» — только если общие записаны у детей (сейчас общие пишутся на группу)
   var obs = []; cols.forEach(function (c) { c.obsh.forEach(function (p) {
@@ -1457,7 +1468,61 @@ function buildOrderXlsx(sh) {
   }
   var kw = [12, 10, 26].concat(mains.map(function () { return 10; })).concat([14]).concat(obs.map(function () { return 12; })).concat([14, 30]);
   sheets.push({ name: 'По детям', rows: krows, cols: kw });
+  if (s.profitSheet) sheets.push(profitSheet(sh));
   return buildXlsx(sheets);
+}
+
+// ---- лист «Итоги и заработок» (по галочке): выручка, печать, расходы по шаблону съёмки, «Чистыми» — формулами ----
+function profitSheet(sh) {
+  var s = S(), T = shootStats(sh), C = shootCosts(sh, T), rows = [];
+  var R = function () { return rows.length + 1; }, r2 = function (x) { return Math.round(x * 100) / 100; };
+  var hdr = function (a) { rows.push(a.map(function (x) { return { v: x, s: 1 }; })); };
+  rows.push([{ v: 'Итоги и заработок: ' + shootTitle(sh), s: 7 }]);
+  rows.push([{ v: 'Шаблон расходов: «' + C.tpl.name + '»' + (T.pend ? ' · не снято сюжетов: ' + T.pend + ' (в суммах учтены)' : ''), s: 0 }]);
+  rows.push(null);
+  hdr(['Выручка', 'шт', 'цена', 'сумма']);
+  var mains = [], obs = [];
+  s.products.forEach(function (p) { var P = T.prod[p.id]; if (P && P.q) (p.kind === 'obsh' ? obs : mains).push(p); });
+  var prow = function (p) { var q = T.prod[p.id].q, r = R(); rows.push([{ v: p.label, s: 9 }, { v: q, s: 2 }, { v: +p.price || 0, s: 5 }, { f: 'B' + r + '*C' + r, v: q * (+p.price || 0), s: 5 }]); };
+  var mF = R(); mains.forEach(prow); var mE = R() - 1;
+  var rBez = R(); rows.push([{ v: 'Без общих', s: 4 }, null, null, { f: mains.length ? 'SUM(D' + mF + ':D' + mE + ')' : '0', v: T.sum, s: 6 }]);
+  var oF = R(); obs.forEach(prow); var oE = R() - 1;
+  var rOb = R(); rows.push([{ v: 'Общие', s: 4 }, null, null, { f: obs.length ? 'SUM(D' + oF + ':D' + oE + ')' : '0', v: T.ob, s: 6 }]);
+  var rDisc = 0;
+  if (T.staffDisc) {
+    rDisc = R();
+    rows.push([{ v: 'Скидка сотрудникам (' + T.staff + ' ' + plural(T.staff, 'ребёнок', 'ребёнка', 'детей') + '): заказ, ₽ × скидка, %', s: 9 }, { v: r2(T.staffFull), s: 5 }, { v: +s.staffDisc || 0, s: 2 }, { f: '-B' + rDisc + '*C' + rDisc + '/100', v: -T.staffDisc, s: 5 }]);
+  }
+  var rRev = R(); rows.push([{ v: 'Выручка', s: 4 }, null, null, { f: 'D' + rBez + '+D' + rOb + (rDisc ? '+D' + rDisc : ''), v: T.rev, s: 6 }]);
+  rows.push(null);
+  hdr(['Расходы', 'шт / база, ₽', '₽ за 1 / %', 'сумма']);
+  var eF = R(), staffNet = r2(T.staffFull - T.staffDisc);
+  C.printRows.forEach(function (x) {
+    var r = R();
+    rows.push([{ v: 'Печать: ' + x.p.label + (x.pct ? ' (' + fnum(x.pct) + ' % от цены)' : ''), s: 9 }, { v: x.q, s: 2 }, { v: r2(x.uc), s: 2 }, { f: 'B' + r + '*C' + r, v: x.q * x.uc, s: 5 }]);
+  });
+  C.lines.forEach(function (l) {
+    var r = R(), pct, base, bf, name = l.name;
+    if (l.e) {
+      pct = l.e.unit === 'pct';
+      if (pct) {
+        var per = l.e.per || 'shoot', ns = l.e.noStaff && staffNet ? '-' + staffNet : '';
+        if (per === 'obsh') { bf = 'D' + rOb; base = T.ob; }
+        else if (per === 'shoot') { bf = 'D' + rRev + ns; base = T.rev - (ns ? staffNet : 0); }
+        else { bf = 'D' + rBez + (rDisc ? '+D' + rDisc : '') + ns; base = T.sum - T.staffDisc - (ns ? staffNet : 0); }
+        name += ' — ' + fnum(l.v) + ' % ' + PCT_BASE[per] + (ns ? ', без сотрудников' : '');
+      } else name += ' — ' + PER[l.e.per || 'shoot'];
+    } else {
+      pct = l.c.unit === 'pct'; name += ' (только эта съёмка' + (pct ? ', % от выручки' : '') + ')';
+      if (pct) { bf = 'D' + rRev; base = T.rev; }
+    }
+    var cnt = l.e ? l.cntN : 1;
+    rows.push([{ v: name, s: 3 }, pct ? { f: bf, v: Math.max(0, base), s: 5 } : { v: cnt, s: 2 }, { v: l.v, s: 2 }, { f: pct ? 'MAX(0,B' + r + ')*C' + r + '/100' : 'B' + r + '*C' + r, v: l.m, s: 5 }]);
+  });
+  var eE = R() - 1;
+  var rTot = R(); rows.push([{ v: 'Расходы всего', s: 4 }, null, null, { f: eE >= eF ? 'SUM(D' + eF + ':D' + eE + ')' : '0', v: C.total, s: 6 }]);
+  rows.push([{ v: 'Чистыми', s: 4 }, null, null, { f: 'D' + rRev + '-D' + rTot, v: T.rev - C.total, s: 6 }]);
+  return { name: 'Итоги и заработок', rows: rows, cols: [52, 14, 13, 14] };
 }
 
 // ---------------- простой писатель xlsx (zip без сжатия) ----------------
