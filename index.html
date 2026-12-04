@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Заявка">
+<meta name="theme-color" content="#2457c5">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Заявка на съёмку</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font:16px/1.35 Roboto,system-ui,sans-serif;background:#eef1f5;color:#111827;-webkit-user-select:none;user-select:none;padding-bottom:40px}
+input,textarea,select{-webkit-user-select:text;user-select:text;font:inherit}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+header.bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;background:#2457c5;color:#fff;padding:4px 6px;min-height:54px;padding-top:calc(4px + env(safe-area-inset-top));padding-left:calc(6px + env(safe-area-inset-left));padding-right:calc(6px + env(safe-area-inset-right))}
+.bar .t{flex:1;font-weight:600;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
+.ib{background:transparent;border:0;color:inherit;font-size:24px;min-width:46px;height:46px;border-radius:12px}
+.ib:active{background:rgba(255,255,255,.2)}
+nav.groups{position:sticky;top:54px;top:calc(54px + env(safe-area-inset-top));z-index:5;display:flex;overflow-x:auto;padding:8px;background:#d3def5;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+nav.groups::-webkit-scrollbar{display:none}
+.chip{margin-right:6px;flex:none;border:1.5px solid #b9c7ea;background:#fff;border-radius:24px;padding:10px 16px;font-size:17px;font-weight:600;position:relative}
+.chip.on{background:#2457c5;color:#fff;border-color:#2457c5}
+.chip.add{border-style:dashed;color:#2457c5;background:transparent}
+.chip .bdg{position:absolute;top:-6px;right:-4px;background:#f59e0b;color:#fff;border-radius:10px;font-size:12px;padding:1px 6px;font-weight:700}
+.recent{display:flex;overflow-x:auto;padding:6px 8px 0;align-items:center}
+.recent span{margin-right:6px;font-size:13px;color:#6b7280;flex:none}
+.recent button{margin-right:6px;flex:none;border:1px solid #d9dee7;background:#fff;border-radius:16px;padding:6px 10px;font-size:14px}
+main{padding:8px}
+.card{background:#fff;border-radius:14px;padding:12px;margin:0 0 10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+h2{margin:0;font-size:20px}
+h3{margin:14px 0 8px;font-size:15px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.row{display:flex;align-items:center}.row>*+*{margin-left:8px}
+.row .grow{flex:1}
+.muted{color:#6b7280}
+.small{font-size:13px}
+.big{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:600;background:#fff;margin:0 0 10px;box-shadow:0 1px 2px rgba(0,0,0,.08);text-align:center}
+.big.primary,.btn.primary{background:#2457c5;color:#fff}
+.big.ok{background:#15803d;color:#fff}
+.big:active,.btn:active,.k:active,.pbtn:active,.qb:active,.pn:active{filter:brightness(.88)}
+.btn{border:1px solid #d9dee7;background:#fff;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:600}
+.btn.danger{color:#b91c1c;border-color:#f3c2c2}
+.btn.sm{padding:7px 10px;font-size:14px}
+.shoot{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:14px;padding:14px;margin:0 0 8px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.shoot b{font-size:17px;display:block}
+/* клавиатура */
+.disp{font-size:34px;font-weight:700;text-align:center;padding:6px;border-radius:12px;background:#f3f5f9;min-height:56px;letter-spacing:.04em}
+.disp .ph{color:#b6bdc9;font-weight:500;font-size:22px;letter-spacing:0}
+.kpad{display:flex;flex-wrap:wrap;margin:5px -4px 0}
+.k{width:31.33%;width:calc(33.333% - 8px);margin:4px;border:0;background:#eef1f6;border-radius:12px;height:58px;font-size:28px;font-weight:600}
+.k.fn{font-size:20px;color:#6b7280}
+.k.go{background:#2457c5;color:#fff;font-size:20px}
+.chips2{display:flex;flex-wrap:wrap;margin-top:8px}.chips2 button{margin:0 6px 6px 0}
+.chips2 button{border:1px dashed #2457c5;color:#2457c5;background:#fff;border-radius:16px;padding:6px 12px;font-size:16px}
+/* дети */
+.kids{display:flex;flex-wrap:wrap;margin:-4px}
+.kid{width:64px;margin:4px;border:0;border-radius:12px;height:58px;font-size:22px;font-weight:700;background:#eef1f6;position:relative}
+.kid small{display:block;font-size:11px;font-weight:500}
+.kid.done{background:#dcfce7;color:#15803d}
+.kid.pend{background:#fef3c7;color:#b45309}
+.kid.gift::after{content:"🎁";position:absolute;top:-6px;right:-4px;font-size:14px}
+.pend-row{display:flex;align-items:center;padding:8px 0;border-top:1px solid #d9dee7}
+.pend-row:first-of-type{border-top:0}
+.pend-row .grow{flex:1;margin-right:8px;font-size:15px}
+.pend-row .grow b.lnk{color:#2457c5}
+.pend-row .opk{flex:1;text-align:left;border:0;background:none;padding:0;margin-right:8px;font-size:15px}
+.camb{flex:0 0 46%;border:0;background:#2457c5;color:#fff;border-radius:12px;padding:14px 8px;font-size:17px;font-weight:700}
+/* сюжеты ребёнка */
+.sumbox{margin-top:6px;font-size:16px}
+.gift{display:inline-block;background:#dcfce7;color:#15803d;border-radius:8px;padding:2px 8px;font-weight:600;font-size:14px}
+.plot{display:flex;align-items:stretch;background:#fff;border-radius:14px;margin:0 0 8px;box-shadow:0 1px 2px rgba(0,0,0,.08);border-left:6px solid #f59e0b;overflow:hidden;flex-wrap:wrap}
+.plot.done{border-left-color:#16a34a}
+.pl-main{flex:1;display:flex;padding:10px;align-items:center;min-width:0;background:none;border:0;text-align:left}
+.pl-num{margin-right:10px;text-align:center;min-width:52px;font-size:12px;color:#6b7280}
+.pl-num b{display:block;font-size:28px;color:#111827;line-height:1}
+.pl-items{font-size:15px}
+.pl-main{flex:1 1 50%;width:50%}
+.frame{flex:0 0 50%;width:50%;border:0;border-left:1px solid #f3dfb8;background:#fff3d6;color:#b45309;font-weight:700;font-size:17px;padding:10px 6px;min-height:76px}
+.plot.done .frame{background:#ecfdf3;color:#15803d;border-left-color:#c9ecd6}
+.frame b{display:block;font-size:26px}
+.frame .ic{display:block;font-size:26px;line-height:1.1}
+.plnote{flex-basis:100%;padding:0 10px 8px 72px;font-size:14px;color:#7c4a03}
+/* быстрый переход между детьми */
+.kstrip{display:flex;overflow-x:auto;padding:2px 0 8px;margin-bottom:2px}
+.kstrip::-webkit-scrollbar{display:none}
+.kstrip .kid{flex:none;width:auto;min-width:54px;height:48px;font-size:19px;margin:0 6px 0 0;padding:0 8px}
+.kstrip .kid.cur{background:#2457c5;color:#fff}
+.kstrip .kid.addk{background:#fff;border:1.5px dashed #2457c5;color:#2457c5;font-size:16px}
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:#fff;padding:6px 4px;padding-bottom:calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.14)}
+.bbar button{flex:1;margin:0 4px;border:0;border-radius:12px;padding:12px 6px;font-size:16px;font-weight:600;background:#eef1f6;line-height:1.2}
+.bbar button.primary{background:#2457c5;color:#fff;flex:1.4}
+.bbar button small{display:block;font-size:12px;font-weight:500;opacity:.85}
+body.hasbbar{padding-bottom:90px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.seg{display:flex;flex-wrap:wrap}.seg .qb{margin:3px 6px 3px 0}
+.qb{border:1.5px solid #d9dee7;background:#fff;border-radius:10px;min-width:46px;height:44px;font-size:18px;font-weight:600}
+.qb.on{background:#2457c5;border-color:#2457c5;color:#fff}
+.oline{display:flex;align-items:center;padding:6px 0;flex-wrap:wrap}
+.oline .lbl{margin-right:8px;min-width:120px;font-weight:600}
+/* окно снизу */
+#ov .back{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.45);z-index:20}
+#ov .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#fff;border-radius:18px 18px 0 0;max-height:94vh;overflow-y:auto;padding:14px 12px 18px;padding-bottom:calc(18px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(0,0,0,.2)}
+.sheet h4{margin:0 0 4px;font-size:19px}
+.sheet .sub{color:#6b7280;margin-bottom:8px}
+.pgrid{display:flex;flex-wrap:wrap;margin:0 -3px}
+.pn{width:15.6%;width:calc(16.666% - 6px);margin:3px;border:1.5px solid #d9dee7;background:#f8fafc;border-radius:10px;height:50px;font-size:20px;font-weight:700}
+.pn.on{background:#2457c5;color:#fff;border-color:#2457c5}
+.pgrid2{display:flex;flex-wrap:wrap;margin:0 -3px}
+.pbtn{width:47%;width:calc(50% - 6px);margin:3px;border:1.5px solid #d9dee7;background:#fff;border-radius:12px;padding:10px 8px;font-size:16px;font-weight:600;text-align:left;border-left-width:6px;min-height:54px}
+.pbtn small{display:block;font-weight:400;color:#6b7280;font-size:13px}
+.pbtn.on{background:#e8efff;border-color:#2457c5}
+.pbtn.on small{color:#2457c5}
+.k-photo{border-left-color:#3b82f6}.k-magnet{border-left-color:#e11d48}.k-calendar{border-left-color:#8b5cf6}.k-souvenir{border-left-color:#0d9488}.k-obsh{border-left-color:#f59e0b}
+.qline{display:flex;align-items:center;padding:6px 0;border-top:1px solid #d9dee7;flex-wrap:wrap}
+.qline .lbl{margin-right:8px;flex:1 1 130px;font-weight:600}
+.acts{display:flex;margin:14px -4px 0;flex-wrap:wrap}
+.acts .btn{flex:1;margin:4px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:15px 8px;font-size:17px;border-top:1px solid #d9dee7}
+.menu button.danger{color:#b91c1c}
+.field{display:block;margin:8px 0}
+.field span{display:block;font-size:13px;color:#6b7280;margin-bottom:3px}
+.field input,.field textarea,.field select{width:100%;padding:11px;border:1.5px solid #d9dee7;border-radius:10px;background:#fff;font-size:17px}
+.field textarea{min-height:110px}
+.warnbox{background:#fef3c7;color:#7c4a03;border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
+.okbox{background:#dcfce7;color:#14532d;border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
+.fr{display:inline-block;background:#eef1f6;border-radius:16px;padding:6px 6px 6px 12px;margin:0 6px 6px 0;font-size:17px;font-weight:600}
+.fr button{margin-left:4px;border:0;background:#dfe3ea;border-radius:50%;width:28px;height:28px;font-size:14px}
+/* настройки */
+.prow{display:flex;align-items:flex-start;padding:10px 0;border-top:1px solid #d9dee7}
+.prow.off{opacity:.55}
+.prow .pf{flex:1;margin:0 8px;min-width:0}
+.prow input[type=text],.prow input[type=number],.prow select{border:1.5px solid #d9dee7;border-radius:8px;padding:7px;font-size:15px;width:100%}
+.pf2{display:flex;flex-wrap:wrap;margin-top:6px}
+.pf2 label{display:block;font-size:12px;color:#6b7280}
+.pf2 .c1{flex:1;min-width:0;margin-right:6px}.pf2 .c2{width:86px}
+.pf2 .c3{width:100%;margin-top:6px}
+.ord{display:flex;flex-direction:column}
+.ord button{margin-bottom:4px;border:1px solid #d9dee7;background:#fff;border-radius:8px;width:38px;height:34px}
+.sw{width:26px;height:26px;margin-top:8px}
+.stp{display:flex;align-items:center}.stp>*{margin-left:8px}
+.stp b{min-width:36px;text-align:center;font-size:20px}
+.stp button{width:44px;height:40px;border:1px solid #d9dee7;background:#fff;border-radius:10px;font-size:20px}
+.setl{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #d9dee7}
+.setl>span:first-child{margin-right:10px}.setl input[type=number],.setl input[type=text],.setl select{width:150px;border:1.5px solid #d9dee7;border-radius:8px;padding:8px;font-size:16px}
+/* компьютер */
+.hk{display:inline-block;min-width:22px;margin-right:6px;padding:0 4px;border:1px solid #c7d0de;border-bottom-width:2px;border-radius:5px;background:#f8fafc;color:#475569;font-size:13px;font-weight:700;text-align:center;line-height:18px}
+#khint{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#1f2937;color:#e5e7eb;font-size:13px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk body{padding-bottom:60px}.desk body.hasbbar{padding-bottom:120px}
+.desk .bbar{bottom:27px}
+.desk #ov .sheet{bottom:27px}
+@media (min-width:900px){
+  .desk #app{max-width:1100px;margin:0 auto}
+  .desk .bbar{max-width:1100px;margin:0 auto}
+  .desk #ov .sheet{left:50%;right:auto;width:680px;margin-left:-340px;top:4vh;bottom:auto;border-radius:18px;max-height:86vh}
+  .desk .gcols{display:flex;align-items:flex-start}
+  .desk .gcols>.c1{width:400px;flex:none;margin-right:10px}
+  .desk .gcols>.c2{flex:1;min-width:0}
+}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:.94}
+.empty{text-align:center;color:#6b7280;padding:30px 10px}
+.stbox{background:#f3f5f9;border-radius:12px;padding:8px 12px;margin:8px 0}
+.stl{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0}
+.stl b{font-size:17px;text-align:right}
+.stl.tot{border-top:1px solid #d9dee7;margin-top:4px;padding-top:8px;font-size:18px}.stl.tot b{font-size:22px;color:#15803d}
+.sttab{width:100%;border-collapse:collapse;font-size:15px}
+.sttab th{font-size:12px;color:#6b7280;font-weight:600;text-align:right;padding:4px}
+.sttab td{border-top:1px solid #e5e7eb;padding:7px 4px;text-align:right;vertical-align:top}
+.sttab td:first-child{text-align:left;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov"></div>
+<div id="toast"></div>
+<input type="file" id="file-import" accept=".json,application/json,text/plain,*/*" style="display:none">
+<script>
+'use strict';
+// ============================================================
+//  Заявка на съёмку — всё приложение в одном файле.
+//  Данные хранятся в памяти телефона (localStorage + копия через Android.saveState).
+// ============================================================
+var LS_KEY = 'zayavka.v1';
+var HAS_ANDROID = typeof window.Android !== 'undefined';
+var KINDS = { photo: 'Фото', magnet: 'Магнит', calendar: 'Календарь', souvenir: 'Сувенир', obsh: 'Общая (групповая)' };
+
+// для старых Android (5.x): своя кодировка UTF-8 вместо TextEncoder
+function utf8(s) {
+  s = String(s); var out = [], i, c;
+  for (i = 0; i < s.length; i++) {
+    c = s.charCodeAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) { var c2 = s.charCodeAt(i + 1); if (c2 >= 0xDC00 && c2 <= 0xDFFF) { c = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00); i++; } }
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+    else if (c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return new Uint8Array(out);
+}function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function todayIso() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function ddmm(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] : ''; }
+function money(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽'; }
+function plural(n, a, b, c) { var m = n % 100, k = n % 10; if (m >= 11 && m <= 14) return c; if (k === 1) return a; if (k >= 2 && k <= 4) return b; return c; }
+function frameNum(f) { var m = String(f || '').match(/\d+/); return m ? parseInt(m[0], 10) : 0; }
+
+function defaultSettings() {
+  return {
+    products: [
+      { id: 'p10x15', label: '10×15', name: '10х15', price: 440, kind: 'photo', on: true },
+      { id: 'p15x20', label: '15×20', name: '15х20', price: 490, kind: 'photo', on: true },
+      { id: 'p20x30', label: '20×30', name: '20х30', price: 590, kind: 'photo', on: true },
+      { id: 'p30x45', label: '30×45', name: '30х45', price: 970, kind: 'photo', on: true },
+      { id: 'm10x15', label: 'Магнит 10×15', name: 'м10х15', price: 550, kind: 'magnet', on: true },
+      { id: 'm15x20', label: 'Магнит 15×20', name: 'м15х20', price: 650, kind: 'magnet', on: true },
+      { id: 'km20x30', label: 'Календарь-магнит 20×30', name: 'Кал. М20х30', price: 950, kind: 'calendar', on: true },
+      { id: 'k20x30', label: 'Календарь 20×30', name: 'кал. 20х30', price: 850, kind: 'calendar', on: true },
+      { id: 'k30x45', label: 'Календарь 30×45', name: 'кал. 30х45', price: 1070, kind: 'calendar', on: true },
+      { id: 'mug', label: 'Кружка', name: 'кружка', price: 990, kind: 'souvenir', on: true },
+      { id: 'puz', label: 'Пазл 20×30', name: 'пазл 20х30', price: 990, kind: 'souvenir', on: true },
+      { id: 'mpuz', label: 'Магнитный пазл 20×30', name: 'магнитный пазл 20х30', price: 1190, kind: 'souvenir', on: true },
+      { id: 'tsh', label: 'Футболка', name: 'футболка', price: 1790, kind: 'souvenir', on: true },
+      { id: 'o15x20', label: 'Общая 15×20', name: '15х20', price: 520, kind: 'obsh', on: true },
+      { id: 'o20x30', label: 'Общая 20×30', name: '20х30', price: 620, kind: 'obsh', on: true }
+    ],
+    plots: 16, maxQty: 5, threshold: 1390,
+    elecCol: 'электронные', elecMark: 'да',
+    city: 'Новосибирск', gardenPrefix: 'ДС', rowOrder: 'child', keepOn: true
+  };
+}
+
+// ---------------- хранение ----------------
+var DB = loadDB();
+function loadDB() {
+  var s = null, db = null;
+  try { s = localStorage.getItem(LS_KEY); } catch (e) {}
+  if (!s && HAS_ANDROID) { try { s = Android.loadState(); } catch (e) {} }
+  try { db = s ? JSON.parse(s) : null; } catch (e) { db = null; }
+  if (!db || !db.settings) db = { v: 1, settings: defaultSettings(), shoots: [], last: null };
+  var d = defaultSettings();
+  for (var k in d) if (db.settings[k] === undefined) db.settings[k] = d[k];
+  if (!db.shoots) db.shoots = [];
+  return db;
+}
+function save() {
+  var s = JSON.stringify(DB);
+  try { localStorage.setItem(LS_KEY, s); } catch (e) {}
+  if (HAS_ANDROID) { try { Android.saveState(s); } catch (e) {} }
+}
+
+// ---------------- доступ к данным ----------------
+var UI = { view: 'home', shootId: null, groupId: null, childNum: null, gnum: '', ov: [] };
+function S() { return DB.settings; }
+function prod(id) { var l = S().products; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+function price(id) { var p = prod(id); return p ? (+p.price || 0) : 0; }
+function plabel(id) { var p = prod(id); return p ? p.label : '(удалённый товар)'; }
+function curShoot() { for (var i = 0; i < DB.shoots.length; i++) if (DB.shoots[i].id === UI.shootId) return DB.shoots[i]; return null; }
+function groupById(sh, id) { if (!sh) return null; for (var i = 0; i < sh.groups.length; i++) if (sh.groups[i].id === id) return sh.groups[i]; return null; }
+function curGroup() { return groupById(curShoot(), UI.groupId); }
+function curChild() { var g = curGroup(); return g && UI.childNum != null ? g.children[UI.childNum] : null; }
+// «26.11 Новосибирск, Тогучин, ДС 1»: дата, город (из настроек), населённый пункт (если есть), сад
+function shootTitle(sh) { return (ddmm(sh.date) + ' ' + [sh.city, sh.place, sh.garden].filter(function (x) { return String(x || '').trim(); }).join(', ')).trim(); }
+// группа: номер и/или название (старые записи хранили одно поле name)
+function gNum(g) { if (g.num !== undefined) return String(g.num || ''); var n = String(g.name || '').trim(); return /^\d+$/.test(n) ? n : ''; }
+function gTitle(g) { if (g.title !== undefined) return String(g.title || ''); var n = String(g.name || '').trim(); return /^\d+$/.test(n) ? '' : n; }
+// в Excel: «2гр», «Ягодка» или «2гр Ягодка» (BAT-файлы берут номер группы из «2гр»)
+function groupLabel(g) { var n = gNum(g), t = gTitle(g); return n && t ? n + 'гр ' + t : n ? n + 'гр' : t; }
+function groupShort(g) { var n = gNum(g), t = gTitle(g); return n && t ? n + ' · ' + t : n ? n + ' гр' : t; }
+function groupTitle(g) { var n = gNum(g), t = gTitle(g); return n && t ? 'Группа ' + n + ' «' + t + '»' : n ? 'Группа ' + n : t; }
+function kidNums(g) { return Object.keys(g.children).sort(function (a, b) { return a - b; }); }
+function childSum(ch, onlyShot) {
+  var s = 0;
+  ch.plots.forEach(function (p) {
+    if (onlyShot && !p.frame) return;
+    for (var id in p.items) { var pr = prod(id); if (pr && pr.kind !== 'obsh') s += (+pr.price || 0) * p.items[id]; }
+  });
+  return s;
+}
+function giftOk(sum) { return S().threshold > 0 && sum >= S().threshold; }
+function childStatus(ch) {
+  if (!ch.plots.length) return 'none';
+  for (var i = 0; i < ch.plots.length; i++) if (!ch.plots[i].frame) return 'pend';
+  return 'done';
+}
+function pendingIn(g) { var n = 0; for (var k in g.children) g.children[k].plots.forEach(function (p) { if (!p.frame) n++; }); return n; }
+function shotIn(g) { var n = 0; for (var k in g.children) g.children[k].plots.forEach(function (p) { if (p.frame) n++; }); return n; }
+function obshQty(g, pid) { var n = (g.obshExtra && g.obshExtra[pid]) || 0; for (var k in g.children) n += (g.children[k].obsh[pid] || 0); return n; }
+function itemsText(items, sep) {
+  var a = []; for (var id in items) a.push(esc(plabel(id)) + ' × ' + items[id]);
+  return a.join(sep || '<br>');
+}
+function isEmptyChild(ch) {
+  if (ch.plots.length || (ch.note || '').trim()) return false;
+  for (var k in ch.obsh) if (ch.obsh[k] > 0) return false;
+  return true;
+}
+function cleanupEmpty() {
+  var sh = curShoot(); if (!sh) return;
+  sh.groups.forEach(function (g) {
+    for (var k in g.children) if (isEmptyChild(g.children[k]) && !(g.id === UI.groupId && k === UI.childNum && UI.view === 'child')) delete g.children[k];
+  });
+}
+
+// ---------------- навигация ----------------
+function go(view) {
+  if (view) UI.view = view;
+  cleanupEmpty();
+  DB.last = { view: UI.view, shootId: UI.shootId, groupId: UI.groupId, childNum: UI.childNum };
+  save();
+  render();
+  window.scrollTo(0, 0);
+}
+function pushOv(o) { UI.ov.push(o); renderOv(); }
+function popOv() { UI.ov.pop(); renderOv(); }
+function topOv() { return UI.ov[UI.ov.length - 1]; }
+window.onBack = function () {
+  if (UI.ov.length) { popOv(); return true; }
+  if (UI.view === 'child' || UI.view === 'obsh') { UI.childNum = null; go('group'); return true; }
+  if (UI.view === 'group' || UI.view === 'settings') { UI.shootId = UI.view === 'settings' ? UI.shootId : null; go('home'); return true; }
+  return false;
+};
+function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.tm); toast.tm = setTimeout(function () { el.classList.remove('show'); }, 2600); }
+
+// ---------------- отрисовка ----------------
+function render() {
+  var h = '';
+  if (UI.view === 'settings') h = vSettings();
+  else if (UI.view === 'home' || !curShoot()) { UI.view = 'home'; h = vHome(); }
+  else h = vShoot();
+  document.getElementById('app').innerHTML = h;
+  document.body.className = h.indexOf('class="bbar"') >= 0 ? 'hasbbar' : '';
+  renderOv();
+  renderHint();
+}
+function vHome() {
+  var h = '<header class="bar"><div class="t">Заявки на съёмку</div><button class="ib" data-act="settings">⚙</button></header><main>';
+  h += '<button class="big primary" data-act="newShoot">+ Новая съёмка</button>';
+  var list = DB.shoots.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || b.created - a.created; });
+  if (!list.length) h += '<div class="empty">Съёмок пока нет.<br>Нажмите «Новая съёмка».<br><br>Товары, цены, число сюжетов и порог — в настройках ⚙</div>';
+  list.forEach(function (sh) {
+    var kids = 0, shot = 0, pend = 0;
+    sh.groups.forEach(function (g) { kids += Object.keys(g.children).length; shot += shotIn(g); pend += pendingIn(g); });
+    h += '<button class="shoot" data-act="openShoot" data-id="' + sh.id + '"><b>' + esc(shootTitle(sh)) + '</b><span class="muted small">' +
+      sh.groups.length + ' ' + plural(sh.groups.length, 'группа', 'группы', 'групп') + ' · ' + kids + ' ' + plural(kids, 'ребёнок', 'ребёнка', 'детей') +
+      ' · снято кадров: ' + shot + (pend ? ' · ждут: ' + pend : '') + '</span></button>';
+  });
+  return h + '</main>';
+}
+function vShoot() {
+  var sh = curShoot();
+  var h = '<header class="bar"><button class="ib" data-act="home">←</button><div class="t">' + esc(shootTitle(sh)) + '</div>' +
+    '<button class="ib" data-act="stats" title="Итоги съёмки">📊</button><button class="ib" data-act="export" title="Отправить таблицу">📤</button><button class="ib" data-act="shootMenu">⋮</button></header>';
+  h += '<nav class="groups">';
+  sh.groups.forEach(function (g) {
+    var p = pendingIn(g);
+    h += '<button class="chip' + (g.id === UI.groupId ? ' on' : '') + '" data-act="openGroup" data-id="' + g.id + '">' + esc(groupShort(g)) + (p ? '<span class="bdg">' + p + '</span>' : '') + '</button>';
+  });
+  h += '<button class="chip add" data-act="addGroup">+ группа</button></nav>';
+  // недавние дети — чтобы быстро вернуться после «вклинившегося» ребёнка
+  var rec = (sh.recent || []).filter(function (r) { var g = groupById(sh, r.g); return g && g.children[r.n] && !(UI.view === 'child' && r.g === UI.groupId && r.n === UI.childNum); });
+  if (rec.length) {
+    h += '<div class="recent"><span>Недавние:</span>';
+    rec.slice(0, 6).forEach(function (r) { var g = groupById(sh, r.g); h += '<button data-act="openChild" data-g="' + r.g + '" data-n="' + r.n + '">' + esc(groupShort(g)) + ' · №' + r.n + '</button>'; });
+    h += '</div>';
+  }
+  h += '<main>';
+  if (!sh.groups.length) return h + '<div class="empty">Добавьте первую группу кнопкой «+ группа» вверху.</div><button class="big primary" data-act="addGroup">+ Добавить группу</button></main>';
+  if (!curGroup()) UI.groupId = sh.groups[0].id;
+  if (UI.view === 'child' && curChild()) h += vChild(sh, curGroup(), curChild());
+  else if (UI.view === 'obsh') h += vObsh(sh, curGroup());
+  else { UI.view = 'group'; h += vGroup(sh, curGroup()); }
+  return h + '</main>';
+}
+function keypad(prefix, value, placeholder, goLabel) {
+  var h = '<div class="disp">' + (value ? esc(value) : '<span class="ph">' + esc(placeholder) + '</span>') + '</div><div class="kpad">';
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9'].forEach(function (k) { h += '<button class="k" data-act="' + prefix + '" data-k="' + k + '">' + k + '</button>'; });
+  h += '<button class="k fn" data-act="' + prefix + '" data-k="del">⌫</button><button class="k" data-act="' + prefix + '" data-k="0">0</button>' +
+    '<button class="k go" data-act="' + prefix + '" data-k="ok">' + esc(goLabel) + '</button></div>';
+  return h;
+}
+function vGroup(sh, g) {
+  var nums = kidNums(g), shot = shotIn(g), pend = pendingIn(g);
+  var h = '<div class="gcols"><div class="c1"><div class="card"><div class="row"><h2 class="grow">' + esc(groupTitle(g)) + '</h2><button class="btn sm" data-act="groupMenu">✎</button></div>' +
+    '<div class="muted small" style="margin:2px 0 8px">Детей: ' + nums.length + ' · снято кадров: ' + shot + (pend ? ' · ждут съёмки: ' + pend : '') + '</div>' +
+    '<div class="small muted" style="margin-bottom:4px">Новый ребёнок — наберите его номер по листу записи:</div>' +
+    keypad('gk', UI.gnum, '№ ребёнка по листу записи', 'Открыть') +
+    (nums.length ? '<div class="chips2"><button data-act="openChild" data-g="' + g.id + '" data-n="' + nextKidNum(g) + '">Следующий: № ' + nextKidNum(g) + ' →</button></div>' : '') + '</div></div><div class="c2">';
+  if (nums.length) {
+    h += '<div class="card"><h3 style="margin-top:0">Записанные дети — нажмите, чтобы вернуться</h3><div class="kids">';
+    nums.forEach(function (n) {
+      var ch = g.children[n], st = childStatus(ch), gift = giftOk(childSum(ch, false));
+      var sub = st === 'pend' ? 'ждёт' : st === 'done' ? '✓' : '';
+      h += '<button class="kid ' + st + (gift ? ' gift' : '') + '" data-act="openChild" data-g="' + g.id + '" data-n="' + n + '">' + n + '<small>' + sub + '</small></button>';
+    });
+    h += '</div></div>';
+  }
+  var ob = 0; S().products.forEach(function (p) { if (p.kind === 'obsh') ob += obshQty(g, p.id); });
+  h += '<button class="big" data-act="openObsh">👥 Общее фото группы<br><span class="muted small">кадров: ' + (g.frames || []).length + ' · заказано общих: ' + ob + ' шт</span></button>';
+  var pl = [];
+  nums.forEach(function (n) { g.children[n].plots.forEach(function (p) { if (!p.frame) pl.push({ n: n, p: p }); }); });
+  if (pl.length) {
+    h += '<div class="card"><h3 style="margin-top:0">Ждут съёмки</h3>';
+    pl.forEach(function (x) {
+      h += '<div class="pend-row"><button class="opk" data-act="openChild" data-g="' + g.id + '" data-n="' + x.n + '"><b style="color:#2457c5">№' + x.n + ' ›</b> · сюжет <b>' + x.p.plot + '</b><br><span class="muted small">' + itemsText(x.p.items, ', ') + '</span></button>' +
+        '<button class="camb" data-act="setFrame" data-g="' + g.id + '" data-n="' + x.n + '" data-id="' + x.p.id + '">📷 Номер кадра</button></div>';
+    });
+    h += '</div>';
+  }
+  return h + '</div></div>';
+}
+function vChild(sh, g, ch) {
+  var all = childSum(ch, false), shot = childSum(ch, true), th = S().threshold;
+  // полоска детей группы: переход к любому одним нажатием, «+ №» — новый
+  var h = '<div class="kstrip"><button class="kid addk" data-act="openGroup" data-id="' + g.id + '">← группа</button>';
+  kidNums(g).forEach(function (n) {
+    var c = g.children[n], st = n === UI.childNum ? 'cur' : childStatus(c);
+    h += '<button class="kid ' + st + '" data-act="openChild" data-g="' + g.id + '" data-n="' + n + '">' + n + '</button>';
+  });
+  h += '<button class="kid addk" data-act="newKid">+ №</button></div>';
+  h += '<div class="card"><div class="row"><h2 class="grow">Ребёнок № ' + esc(UI.childNum) + '</h2><span class="muted small">' + esc(groupShort(g)) + '<br>№ по листу записи</span></div><div class="sumbox">Заказ: <b>' + money(all) + '</b>' +
+    (all !== shot ? ' <span class="muted small">(снято на ' + money(shot) + ')</span>' : '') + ' ' +
+    (th > 0 ? (giftOk(all) ? '<span class="gift">🎁 эл. версии в подарок</span>' : '<span class="muted small">до подарка ' + money(th - all) + '</span>') : '') + '</div></div>';
+  ch.plots.forEach(function (p) {
+    h += '<div class="plot' + (p.frame ? ' done' : '') + '"><button class="pl-main" data-act="editPlot" data-id="' + p.id + '"><div class="pl-num">сюжет<b>' + p.plot + '</b></div><div class="pl-items">' + itemsText(p.items) + '</div></button>' +
+      '<button class="frame" data-act="setFrame" data-g="' + g.id + '" data-n="' + UI.childNum + '" data-id="' + p.id + '">' + (p.frame ? 'кадр<b>' + esc(p.frame) + '</b>' : '<span class="ic">📷</span>Ввести № кадра') + '</button>' +
+      (p.note ? '<div class="plnote">✎ ' + esc(p.note) + '</div>' : '') + '</div>';
+  });
+  if (!ch.plots.length) h += '<div class="muted" style="padding:6px 4px 10px">Сюжетов пока нет.</div>';
+  h += '<button class="big primary" data-act="addPlot">+ Сюжет</button>';
+  // общие теперь указываются числом на группу (экран «Общее фото»); здесь — только если остались старые записи у ребёнка
+  var obs = S().products.filter(function (p) { return p.kind === 'obsh' && ch.obsh[p.id]; });
+  if (obs.length) {
+    h += '<div class="card"><h3 style="margin-top:0">Общая (записано у ребёнка раньше)</h3>';
+    obs.forEach(function (p) {
+      var q = ch.obsh[p.id] || 0;
+      h += '<div class="oline"><div class="lbl">' + esc(p.label) + '</div><div class="seg">';
+      h += qtyButtons(0, q, 'childObsh', p.id, 'obsh') + '</div></div>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="acts"><button class="btn" data-act="childNote">✎ Примечание</button><button class="btn danger" data-act="delChild">Удалить ребёнка</button></div>';
+  if (ch.note) h += '<div class="warnbox">✎ ' + esc(ch.note) + '</div>';
+  // нижняя панель — всегда под рукой: новый ребёнок или следующий по листу
+  var nx = String(+UI.childNum + 1);
+  h += '<div class="bbar"><button data-act="newKid">+ Новый<small>набрать №</small></button>' +
+    '<button class="primary" data-act="openChild" data-g="' + g.id + '" data-n="' + nx + '">Следующий № ' + nx + ' →<small>' + (g.children[nx] ? 'уже записан' : 'новый ребёнок') + '</small></button></div>';
+  return h;
+}
+// следующий номер после самого большого записанного
+function nextKidNum(g) { var m = 0; for (var k in g.children) m = Math.max(m, +k || 0); return String(m + 1); }
+function vObsh(sh, g) {
+  var h = '<div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="openGroup" data-id="' + g.id + '">← ' + esc(groupTitle(g)) + '</button></div>';
+  h += '<div class="card"><h2>👥 Общее фото · ' + esc(groupShort(g)) + '</h2><h3>Кадры для общей</h3><div>';
+  (g.frames || []).forEach(function (f, i) { h += '<span class="fr">' + esc(f) + ' <button data-act="obDel" data-i="' + i + '">✕</button></span>'; });
+  if (!(g.frames || []).length) h += '<div class="muted small" style="margin-bottom:6px">Пока нет кадров.</div>';
+  h += '</div><button class="big primary" style="margin-top:6px" data-act="obAdd">+ Номер кадра</button></div>';
+  var obs = S().products.filter(function (p) { return p.kind === 'obsh' && (p.on || obshQty(g, p.id)); });
+  if (obs.length) {
+    h += '<div class="card"><h3 style="margin-top:0">Заказано общих</h3>';
+    obs.forEach(function (p) {
+      var kids = obshQty(g, p.id) - ((g.obshExtra || {})[p.id] || 0), ex = (g.obshExtra || {})[p.id] || 0;
+      h += '<div class="oline"><div class="lbl">' + esc(p.label) + '</div><b style="font-size:22px">' + (kids + ex) + ' шт</b>' +
+        (kids ? '<span class="muted small">(из них у детей: ' + kids + ')</span>' : '') +
+        '<span class="stp" style="margin-left:auto"><button data-act="obExtra" data-id="' + p.id + '" data-d="-1">−</button><button data-act="obExtra" data-id="' + p.id + '" data-d="1">+</button>' +
+        '<button style="width:auto;padding:0 12px;font-size:15px;font-weight:600" data-act="qtyOther" data-mode="group" data-id="' + p.id + '">Ввести</button></span></div>';
+    });
+    h += '<div class="muted small">Сколько общих заказали на всю группу, по размерам: «Ввести» — набрать число, − / + — поправить на одну.</div></div>';
+  }
+  h += '<button class="btn" style="width:100%" data-act="obNote">✎ Примечание к общему фото' + (g.obshNote ? ': ' + esc(g.obshNote) : '') + '</button>';
+  return h;
+}
+function vSettings() {
+  var s = S();
+  var h = '<header class="bar"><button class="ib" data-act="home">←</button><div class="t">Настройки</div></header><main>';
+  h += '<div class="card"><h2>Товары и цены</h2><div class="muted small" style="margin:4px 0 6px">Выключенные товары не показываются на съёмке. «Столбец в Excel» — заголовок столбца в таблице для ретушёра (для общей — размер: 15х20, 20х30).</div>';
+  s.products.forEach(function (p, i) {
+    h += '<div class="prow' + (p.on ? '' : ' off') + '"><input type="checkbox" class="sw" data-pf="on" data-id="' + p.id + '"' + (p.on ? ' checked' : '') + '>' +
+      '<div class="pf"><input type="text" data-pf="label" data-id="' + p.id + '" value="' + esc(p.label) + '" placeholder="Название на кнопке">' +
+      '<div class="pf2"><label class="c1">' + (p.kind === 'obsh' ? 'размер (столбец Excel)' : 'столбец в Excel') + '<input type="text" data-pf="name" data-id="' + p.id + '" value="' + esc(p.name) + '"></label>' +
+      '<label class="c2">цена, ₽<input type="number" inputmode="numeric" data-pf="price" data-id="' + p.id + '" value="' + (+p.price || 0) + '"></label>' +
+      '<label class="c3">вид<select data-pf="kind" data-id="' + p.id + '">' + Object.keys(KINDS).map(function (k) { return '<option value="' + k + '"' + (k === p.kind ? ' selected' : '') + '>' + KINDS[k] + '</option>'; }).join('') + '</select></label></div></div>' +
+      '<div class="ord"><button data-act="prMove" data-i="' + i + '" data-d="-1">↑</button><button data-act="prMove" data-i="' + i + '" data-d="1">↓</button><button data-act="prDel" data-i="' + i + '">🗑</button></div></div>';
+  });
+  h += '<button class="btn" style="width:100%;margin-top:8px" data-act="prAdd">+ Добавить товар</button></div>';
+  h += '<div class="card"><h2>Съёмка</h2>' +
+    '<div class="setl"><span>Сколько сюжетов на выбор</span><span class="stp"><button data-act="stStep" data-k="plots" data-d="-1">−</button><b>' + s.plots + '</b><button data-act="stStep" data-k="plots" data-d="1">+</button></span></div>' +
+    '<div class="setl"><span>Кнопки количества: от 1 до</span><span class="stp"><button data-act="stStep" data-k="maxQty" data-d="-1">−</button><b>' + s.maxQty + '</b><button data-act="stStep" data-k="maxQty" data-d="1">+</button></span></div>' +
+    '<div class="setl"><span>Порог суммы заказа, ₽<br><span class="muted small">(без общих; от этой суммы — эл. версии в подарок)</span></span><input type="number" inputmode="numeric" data-st="threshold" value="' + s.threshold + '"></div>' +
+    '<div class="setl"><span>Столбец в Excel для отметки</span><input type="text" data-st="elecCol" value="' + esc(s.elecCol) + '"></div>' +
+    '<div class="setl"><span>Что писать в отметке</span><input type="text" data-st="elecMark" value="' + esc(s.elecMark) + '"></div>' +
+    '<div class="setl"><span>Город<br><span class="muted small">(пишется в названии каждой новой съёмки)</span></span><input type="text" data-st="city" value="' + esc(s.city) + '"></div>' +
+    '<div class="setl"><span>Перед названием сада<br><span class="muted small">(ставится само; пусто — не ставить)</span></span><input type="text" data-st="gardenPrefix" value="' + esc(s.gardenPrefix) + '"></div>' +
+    '<div class="setl"><span>Порядок строк в таблице</span><select data-st="rowOrder"><option value="child"' + (s.rowOrder === 'child' ? ' selected' : '') + '>по детям</option><option value="frame"' + (s.rowOrder === 'frame' ? ' selected' : '') + '>по номерам кадров</option></select></div>' +
+    '<div class="setl"><span>Экран не гаснет</span><input type="checkbox" class="sw" data-st="keepOn"' + (s.keepOn ? ' checked' : '') + '></div></div>';
+  h += '<div class="card"><h2>Резервная копия</h2><div class="muted small" style="margin:4px 0 8px">Все съёмки и настройки одним файлом — на случай смены телефона.</div>' +
+    '<div class="acts"><button class="btn" data-act="backupShare">' + (DESK ? '💾 Сохранить копию' : '📤 Отправить копию') + '</button><button class="btn" data-act="backupLoad">📥 Загрузить из копии</button></div></div>';
+  return h + '</main>';
+}
+
+// ---------------- окна снизу ----------------
+function renderOv() {
+  var el = document.getElementById('ov'), o = topOv();
+  if (!o) { el.innerHTML = ''; renderHint(); return; }
+  var h = '';
+  switch (o.type) {
+    case 'menu':
+      h = '<h4>' + esc(o.title || '') + '</h4><div class="menu">' + o.items.map(function (it, i) { return '<button data-act="menuItem" data-i="' + i + '"' + (it.danger ? ' class="danger"' : '') + '>' + esc(it.label) + '</button>'; }).join('') + '</div>';
+      break;
+    case 'confirm':
+      h = '<h4>' + esc(o.title || 'Подтвердите') + '</h4><div class="sub" style="white-space:pre-line">' + esc(o.text) + '</div><div class="acts"><button class="btn" data-act="ovClose">Отмена</button><button class="btn ' + (o.danger ? 'danger' : 'primary') + '" data-act="confirmOk">' + esc(o.okLabel || 'Да') + '</button></div>';
+      break;
+    case 'text':
+      h = '<h4>' + esc(o.title) + '</h4>' + (o.sub ? '<div class="sub">' + esc(o.sub) + '</div>' : '') +
+        '<label class="field">' + (o.multi ? '<textarea id="tx">' + esc(o.value || '') + '</textarea>' : '<input id="tx" type="text" value="' + esc(o.value || '') + '">') + '</label>' +
+        '<div class="acts"><button class="btn" data-act="ovClose">Отмена</button><button class="btn primary" data-act="textOk">Готово</button></div>';
+      break;
+    case 'shootForm':
+      var places = {}; DB.shoots.forEach(function (x) { if (x.place) places[x.place] = 1; });
+      var pre = String(S().gardenPrefix || '').trim();
+      h = '<h4>' + (o.id ? 'Съёмка' : 'Новая съёмка') + '</h4>' +
+        '<div class="muted small">Город: <b>' + esc(o.city || '— не указан') + '</b>' + (o.id ? '' : ' (меняется в настройках ⚙)') + '</div>' +
+        '<label class="field"><span>Населённый пункт — если съёмка не в самом городе (необязательно)</span><input id="sf-place" type="text" list="sf-places" value="' + esc(o.place || '') + '" placeholder="например: Тогучин"><datalist id="sf-places">' + Object.keys(places).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist></label>' +
+        '<label class="field"><span>Детский сад' + (pre ? ' («' + esc(pre) + '» добавится само)' : '') + '</span><input id="sf-garden" type="text" value="' + esc(stripPrefix(o.garden)) + '" placeholder="например: 478 Белоснежка"></label>' +
+        '<label class="field"><span>Дата (для имени таблицы)</span><input id="sf-date" type="date" value="' + esc(o.date) + '"></label>' +
+        '<div class="muted small">Имя таблицы: «<b id="sf-preview">' + esc(o.garden ? shootTitle(o) : '') + '</b>.xlsx»</div>' +
+        '<div class="acts"><button class="btn" data-act="ovClose">Отмена</button><button class="btn primary" data-act="sfOk">' + (o.id ? 'Сохранить' : 'Создать') + '</button></div>';
+      break;
+    case 'newGroup':
+      var sh = curShoot(), used = {}; sh.groups.forEach(function (g) { if (!(o.rename && g.id === UI.groupId) && gNum(g)) used[gNum(g)] = 1; });
+      h = '<h4>' + (o.rename ? 'Изменить группу' : 'Новая группа') + '</h4><div class="sub">Номер группы, название или и то и другое.</div><h3 style="margin-top:4px">Номер</h3><div class="pgrid">';
+      var top = Math.max(24, +o.num || 0);
+      for (var i = 1; i <= top; i++) if (!used[String(i)]) h += '<button class="pn' + (o.num === String(i) ? ' on' : '') + '" data-act="ngPick" data-n="' + i + '">' + i + '</button>';
+      h += '<button class="pn" style="font-size:14px" data-act="ngOther">другой</button>';
+      h += '</div><label class="field"><span>Название (если есть)</span><input id="ng-name" type="text" placeholder="например: Ягодка" value="' + esc(o.title || '') + '"></label>' +
+        '<div class="acts"><button class="btn" data-act="ovClose">Отмена</button><button class="btn primary" data-act="ngOk">Готово</button></div>';
+      break;
+    case 'plot':
+      h = vPlotEditor(o);
+      break;
+    case 'kp':
+      h = '<h4>' + esc(o.title) + '</h4>' + (o.sub ? '<div class="sub">' + o.sub + '</div>' : '') + keypad('kpk', o.value, o.placeholder || 'номер кадра', o.goLabel || 'Готово');
+      var chips = [];
+      if (o.hint) chips.push('<button data-act="kpHint">' + esc(o.hint) + '…</button>');
+      if (o.extra) chips.push('<button data-act="kpExtra" style="color:#b91c1c;border-color:#b91c1c">' + esc(o.extra.label) + '</button>');
+      if (chips.length) h += '<div class="chips2">' + chips.join('') + '</div>';
+      h += '<div class="acts"><button class="btn" data-act="ovClose">' + (o.closeLabel || 'Отмена') + '</button></div>';
+      break;
+    case 'export':
+      h = vExport();
+      break;
+    case 'stats':
+      h = vStats();
+      break;
+  }
+  // то же окно перерисовывается (нажали количество и т.п.) — прокрутку не сбрасываем
+  var old = el.querySelector('.sheet');
+  if (old && renderOv.last) renderOv.last._st = old.scrollTop;
+  el.innerHTML = '<div class="back" data-act="ovClose"></div><div class="sheet">' + h + '</div>';
+  renderOv.last = o;
+  renderHint();
+  if (o._st) el.querySelector('.sheet').scrollTop = o._st;
+  if (o.type === 'text' || o.type === 'newGroup' && o.rename) { var t = document.getElementById(o.type === 'text' ? 'tx' : 'ng-name'); if (t) setTimeout(function () { t.focus(); }, 60); }
+}
+function vPlotEditor(o) {
+  var s = S(), h = '<h4>' + (o.pid ? 'Сюжет' : 'Новый сюжет') + ' · ребёнок № ' + esc(UI.childNum) + '</h4><h3 style="margin-top:6px">Номер сюжета</h3><div class="pgrid">';
+  var n = Math.max(s.plots, o.plot || 0);
+  for (var i = 1; i <= n; i++) h += '<button class="pn' + (o.plot === i ? ' on' : '') + '" data-act="pePlot" data-n="' + i + '">' + i + '</button>';
+  h += '</div><h3>Что заказали</h3><div class="pgrid2">';
+  plotProducts(o).forEach(function (p, pi) {
+    h += '<button class="pbtn k-' + p.kind + (o.items[p.id] ? ' on' : '') + '" data-act="peProd" data-id="' + p.id + '">' + hkLabel(pi) + esc(p.label) + '<small>' + (o.items[p.id] ? '× ' + o.items[p.id] + ' шт' : money(p.price)) + '</small></button>';
+  });
+  h += '</div>';
+  var sel = Object.keys(o.items);
+  if (sel.length) {
+    h += '<h3>Количество</h3>';
+    sel.forEach(function (id) {
+      var q = o.items[id];
+      h += '<div class="qline"><div class="lbl">' + esc(plabel(id)) + '</div><div class="seg">';
+      h += qtyButtons(1, q, 'peQty', id, 'plot') + '</div></div>';
+    });
+  }
+  h += '<div style="margin-top:10px"><button class="btn sm" data-act="peNote">✎ Примечание' + (o.note ? '' : ' (если нужно)') + '</button>' + (o.note ? ' <span class="small" style="color:#7c4a03">' + esc(o.note) + '</span>' : '') + '</div>';
+  h += '<div class="acts">' + (o.pid ? '<button class="btn danger" data-act="peDel">Удалить</button>' : '<button class="btn" data-act="ovClose">Отмена</button>') +
+    (o.pid ? '' : '<button class="btn" data-act="peSave" data-more="1">Готово + ещё</button>') + '<button class="btn primary" data-act="peSave">Готово</button></div>';
+  return h;
+}
+
+// ---------------- действия ----------------
+var A = {};
+document.addEventListener('click', function (e) {
+  var el = e.target; while (el && el.nodeType === 1 && !el.getAttribute('data-act')) el = el.parentNode; if (!el || el.nodeType !== 1) return;
+  var f = A[el.dataset.act]; if (!f) return;
+  e.preventDefault(); f(el.dataset, el);
+});
+A.home = function () { UI.ov = []; UI.shootId = null; UI.childNum = null; go('home'); };
+A.settings = function () { go('settings'); };
+A.ovClose = function () { popOv(); };
+A.menuItem = function (d) { var o = topOv(); var it = o.items[+d.i]; popOv(); it.fn(); };
+A.confirmOk = function () { var o = topOv(); popOv(); o.ok(); };
+A.textOk = function () { var o = topOv(); var v = document.getElementById('tx').value.trim(); popOv(); o.ok(v); };
+function confirmBox(text, ok, opt) { opt = opt || {}; pushOv({ type: 'confirm', text: text, ok: ok, title: opt.title, okLabel: opt.okLabel, danger: opt.danger }); }
+function textBox(title, value, ok, opt) { opt = opt || {}; pushOv({ type: 'text', title: title, value: value, ok: ok, multi: opt.multi, sub: opt.sub }); }
+
+// съёмки
+A.newShoot = function () {
+  if (!String(S().city || '').trim()) { toast('Сначала впишите город в настройках ⚙'); }
+  pushOv({ type: 'shootForm', city: String(S().city || '').trim(), place: '', garden: '', date: todayIso() });
+};
+// «ДС» перед названием сада ставится само (если не написано уже)
+function stripPrefix(g) {
+  var pre = String(S().gardenPrefix || '').trim(); g = String(g || '').trim();
+  if (pre && g.toLowerCase().indexOf(pre.toLowerCase() + ' ') === 0) return g.slice(pre.length).trim();
+  return g;
+}
+function withPrefix(g) {
+  var pre = String(S().gardenPrefix || '').trim(); g = String(g || '').trim();
+  if (!pre || !g) return g;
+  if (g.toLowerCase().indexOf(pre.toLowerCase()) === 0 || /^(детский\s+сад|д\/с|мбдоу|мадоу|доу)/i.test(g)) return g;
+  return pre + ' ' + g;
+}
+function readShootForm() {
+  var o = topOv();
+  return { city: o.city, place: document.getElementById('sf-place').value.trim(), garden: withPrefix(document.getElementById('sf-garden').value), date: document.getElementById('sf-date').value || todayIso() };
+}
+document.addEventListener('input', function (e) {
+  var pv = document.getElementById('sf-preview');
+  if (pv && /^sf-/.test(e.target.id || '')) { var f = readShootForm(); pv.textContent = f.garden ? shootTitle(f) : ''; }
+});
+A.sfOk = function () {
+  var o = topOv(), f = readShootForm();
+  if (!f.garden) { toast('Впишите название детского сада'); return; }
+  if (o.id) { var sh = curShoot(); sh.garden = f.garden; sh.place = f.place; sh.date = f.date; popOv(); go(); return; }
+  var nsh = { id: uid(), created: Date.now(), garden: f.garden, city: f.city, place: f.place, date: f.date, note: '', groups: [], recent: [] };
+  DB.shoots.push(nsh); UI.shootId = nsh.id; UI.groupId = null; UI.ov = []; go('group');
+  pushOv({ type: 'newGroup' });
+};
+A.openShoot = function (d) {
+  UI.shootId = d.id; var sh = curShoot();
+  UI.groupId = sh.lastGroup && groupById(sh, sh.lastGroup) ? sh.lastGroup : (sh.groups[0] ? sh.groups[0].id : null);
+  UI.childNum = null; UI.gnum = ''; go('group');
+};
+A.shootMenu = function () {
+  var sh = curShoot();
+  pushOv({ type: 'menu', title: shootTitle(sh), items: [
+    { label: '📊 Итоги: суммы, сюжеты, общие', fn: A.stats },
+    { label: '📤 Отправить таблицу Excel', fn: A.export },
+    { label: '✎ Общее примечание ретушёру' + (sh.note ? ' (есть)' : ''), fn: function () { textBox('Примечание ретушёру', sh.note, function (v) { sh.note = v; go(); }, { multi: true, sub: 'Пойдёт в таблицу под блоком «Общие».' }); } },
+    { label: '🏷 Название, город, дата', fn: function () { pushOv({ type: 'shootForm', id: sh.id, city: sh.city, place: sh.place || '', garden: sh.garden, date: sh.date }); } },
+    { label: '🗑 Удалить съёмку', danger: true, fn: function () { confirmBox('Удалить съёмку «' + shootTitle(sh) + '» со всеми группами и детьми? Вернуть будет нельзя.', function () { DB.shoots = DB.shoots.filter(function (x) { return x !== sh; }); A.home(); }, { danger: true, okLabel: 'Удалить' }); } }
+  ] });
+};
+
+// группы
+A.addGroup = function () { pushOv({ type: 'newGroup' }); };
+// номер — кнопкой (повторное нажатие снимает выбор), название — по желанию, затем «Готово»
+A.ngPick = function (d) { var o = topOv(); o.title = document.getElementById('ng-name').value; o.num = o.num === String(d.n) ? '' : String(d.n); renderOv(); };
+A.ngOther = function () {
+  var o = topOv(); o.title = document.getElementById('ng-name').value;
+  pushOv({ type: 'kp', title: 'Номер группы', value: '', placeholder: 'номер', ok: function (v) { popOv(); o.num = String(parseInt(v, 10) || '') || ''; renderOv(); } });
+};
+A.ngOk = function () {
+  var o = topOv(), sh = curShoot();
+  var num = o.num || '', title = document.getElementById('ng-name').value.trim().replace(/^группа\s*/i, '').trim();
+  // «2 гр» / «2» в поле названия — это номер
+  var m = title.match(/^(\d+)\s*(гр\.?|группа)?$/i); if (m && !num) { num = String(+m[1]); title = ''; }
+  if (!num && !title) { toast('Выберите номер или впишите название'); return; }
+  var same = sh.groups.filter(function (g) {
+    if (o.rename && g.id === UI.groupId) return false;
+    return num ? gNum(g) === num : (!gNum(g) && gTitle(g).toLowerCase() === title.toLowerCase());
+  })[0];
+  popOv();
+  if (o.rename) {
+    if (same) { toast('Такая группа уже есть'); return; }
+    var cg = curGroup(); cg.num = num; cg.title = title; delete cg.name; go(); return;
+  }
+  if (same) { if (title && !gTitle(same)) { same.num = gNum(same); same.title = title; delete same.name; } A.openGroup({ id: same.id }); return; }
+  var g = { id: uid(), num: num, title: title, children: {}, frames: [], obshExtra: {}, obshNote: '' };
+  sh.groups.push(g); A.openGroup({ id: g.id });
+};
+A.openGroup = function (d) { UI.groupId = d.id; UI.childNum = null; UI.gnum = ''; curShoot().lastGroup = d.id; go('group'); };
+A.groupMenu = function () {
+  var g = curGroup();
+  pushOv({ type: 'menu', title: groupTitle(g), items: [
+    { label: '✎ Номер и название', fn: function () { pushOv({ type: 'newGroup', rename: true, num: gNum(g), title: gTitle(g) }); } },
+    { label: '🗑 Удалить группу', danger: true, fn: function () {
+      var n = Object.keys(g.children).length;
+      confirmBox('Удалить «' + groupTitle(g) + '»' + (n ? ' вместе с ' + n + ' ' + plural(n, 'ребёнком', 'детьми', 'детьми') : '') + '?', function () {
+        var sh = curShoot(); sh.groups = sh.groups.filter(function (x) { return x !== g; }); UI.groupId = sh.groups[0] ? sh.groups[0].id : null; go('group');
+      }, { danger: true, okLabel: 'Удалить' });
+    } }
+  ] });
+};
+A.gk = function (d) {
+  if (d.k === 'del') UI.gnum = UI.gnum.slice(0, -1);
+  else if (d.k === 'ok') { if (!UI.gnum) { toast('Наберите номер ребёнка'); return; } A.openChild({ g: UI.groupId, n: String(parseInt(UI.gnum, 10)) }); return; }
+  else if (UI.gnum.length < 3) UI.gnum = (UI.gnum + d.k).replace(/^0+/, '');
+  render();
+};
+
+// дети
+A.openChild = function (d) {
+  var sh = curShoot(), g = groupById(sh, d.g); if (!g) return;
+  UI.groupId = g.id; sh.lastGroup = g.id; UI.childNum = String(d.n); UI.gnum = '';
+  var isNew = !g.children[UI.childNum];
+  if (isNew) g.children[UI.childNum] = { plots: [], obsh: {}, note: '' };
+  sh.recent = [{ g: g.id, n: UI.childNum }].concat((sh.recent || []).filter(function (r) { return !(r.g === g.id && r.n === UI.childNum); })).slice(0, 8);
+  go('child');
+  if (isNew) A.addPlot();
+};
+A.newKid = function () {
+  var g = curGroup();
+  pushOv({ type: 'kp', title: 'Новый ребёнок · ' + groupShort(g), sub: 'Номер ребёнка по листу записи.', value: '', placeholder: '№ по листу записи', goLabel: 'Открыть',
+    ok: function (v) { var n = parseInt(v, 10); if (!n) { toast('Наберите номер ребёнка'); return; } popOv(); A.openChild({ g: g.id, n: String(n) }); } });
+};
+A.addPlot = function () { pushOv({ type: 'plot', pid: null, plot: 0, items: {}, note: '' }); };
+A.editPlot = function (d) {
+  var p = curChild().plots.filter(function (x) { return x.id === d.id; })[0]; if (!p) return;
+  pushOv({ type: 'plot', pid: p.id, plot: p.plot, items: JSON.parse(JSON.stringify(p.items)), note: p.note || '' });
+};
+A.pePlot = function (d) { topOv().plot = +d.n; renderOv(); };
+A.peProd = function (d) { var o = topOv(); if (o.items[d.id]) delete o.items[d.id]; else o.items[d.id] = 1; renderOv(); };
+A.peQty = function (d) { topOv().items[d.id] = +d.q; renderOv(); };
+// кнопки количества: from..«до» из настроек; число больше — отдельной выбранной кнопкой; «Другое» — набрать вручную
+function qtyButtons(from, q, act, id, mode) {
+  var h = '', max = S().maxQty;
+  for (var i = from; i <= max; i++) h += '<button class="qb' + (q === i ? ' on' : '') + '" data-act="' + act + '" data-id="' + id + '" data-q="' + i + '">' + i + '</button>';
+  if (q > max) h += '<button class="qb on" data-act="' + act + '" data-id="' + id + '" data-q="' + q + '">' + q + '</button>';
+  return h + '<button class="qb" style="padding:0 10px" data-act="qtyOther" data-mode="' + mode + '" data-id="' + id + '">Другое</button>';
+}
+A.qtyOther = function (d) {
+  var id = d.id, mode = d.mode;
+  pushOv({ type: 'kp', title: 'Сколько штук: ' + plabel(id), sub: mode === 'group' ? 'Сколько всего заказано на группу.' : '', value: '', placeholder: 'количество', goLabel: 'Готово',
+    ok: function (v) {
+      var q = parseInt(v, 10) || 0;
+      if (q > 999) { toast('Слишком большое число'); return; }
+      popOv();
+      if (mode === 'plot') { if (q > 0) topOv().items[id] = q; else delete topOv().items[id]; renderOv(); }
+      else if (mode === 'obsh') A.childObsh({ id: id, q: q });
+      else if (mode === 'group') {
+        var g = curGroup(); g.obshExtra = g.obshExtra || {};
+        var kids = obshQty(g, id) - (g.obshExtra[id] || 0), ex = q - kids;
+        if (ex) g.obshExtra[id] = ex; else delete g.obshExtra[id];
+        go();
+      }
+    } });
+};
+A.peNote = function () { var o = topOv(); textBox('Примечание к сюжету', o.note, function (v) { o.note = v; renderOv(); }, { sub: 'Например: «футболка 30 см», «убрать синяк на лбу».' }); };
+A.peSave = function (d) {
+  var o = topOv(), ch = curChild();
+  if (!o.plot) { toast('Выберите номер сюжета'); return; }
+  if (!Object.keys(o.items).length) { toast('Выберите, что заказали'); return; }
+  if (o.pid) { var p = ch.plots.filter(function (x) { return x.id === o.pid; })[0]; p.plot = o.plot; p.items = o.items; p.note = o.note; }
+  else ch.plots.push({ id: uid(), plot: o.plot, items: o.items, note: o.note, frame: '' });
+  popOv(); go();
+  if (d.more) A.addPlot(); else toast('Сюжет ' + o.plot + ' записан');
+};
+A.peDel = function () {
+  var o = topOv(), ch = curChild();
+  confirmBox('Удалить сюжет ' + o.plot + ' у ребёнка № ' + UI.childNum + '?', function () { ch.plots = ch.plots.filter(function (x) { return x.id !== o.pid; }); popOv(); go(); }, { danger: true, okLabel: 'Удалить' });
+};
+A.childObsh = function (d) { var ch = curChild(); var q = +d.q; if (q > 0) ch.obsh[d.id] = q; else delete ch.obsh[d.id]; go(); };
+A.childNote = function () { var ch = curChild(); textBox('Примечание к ребёнку № ' + UI.childNum, ch.note, function (v) { ch.note = v; go(); }, { multi: true }); };
+A.delChild = function () {
+  confirmBox('Удалить ребёнка № ' + UI.childNum + ' со всеми его сюжетами?', function () { delete curGroup().children[UI.childNum]; UI.childNum = null; go('group'); }, { danger: true, okLabel: 'Удалить' });
+};
+
+// номер кадра
+function lastFrameHint() {
+  var sh = curShoot(), f = sh.lastFrame || '';
+  return f.length >= 4 ? f.slice(0, f.length - 2) : '';
+}
+function findFrame(f, skipId) {
+  var sh = curShoot(), res = null;
+  sh.groups.forEach(function (g) { for (var n in g.children) g.children[n].plots.forEach(function (p) { if (p.frame === f && p.id !== skipId && !res) res = groupShort(g) + ' № ' + n + ', сюжет ' + p.plot; }); });
+  return res;
+}
+A.setFrame = function (d) {
+  var sh = curShoot(), g = groupById(sh, d.g), ch = g && g.children[d.n]; if (!ch) return;
+  var p = ch.plots.filter(function (x) { return x.id === d.id; })[0]; if (!p) return;
+  pushOv({ type: 'kp', title: 'Кадр: № ' + d.n + ', сюжет ' + p.plot, sub: esc(groupShort(g)) + ' · ' + itemsText(p.items, ', '), value: p.frame || '', hint: lastFrameHint(),
+    extra: p.frame ? { label: 'Убрать кадр', fn: function () { p.frame = ''; popOv(); go(); } } : null,
+    ok: function (v) {
+      var put = function () { p.frame = v; sh.lastFrame = v; popOv(); go(); toast('Кадр ' + v + ' → сюжет ' + p.plot); };
+      var dup = findFrame(v, p.id);
+      if (dup) confirmBox('Кадр ' + v + ' уже записан: ' + dup + '. Всё равно записать?', put); else put();
+    } });
+};
+A.kpk = function (d) {
+  var o = topOv();
+  if (d.k === 'del') o.value = o.value.slice(0, -1);
+  else if (d.k === 'ok') { if (!o.value) { toast('Наберите номер кадра'); return; } o.ok(o.value); return; }
+  else if (o.value.length < 6) o.value += d.k;
+  renderOv();
+};
+A.kpHint = function () { var o = topOv(); o.value = o.hint; renderOv(); };
+A.kpExtra = function () { topOv().extra.fn(); };
+
+// общая фотография
+A.openObsh = function () { go('obsh'); };
+A.obAdd = function () {
+  var g = curGroup(), sh = curShoot();
+  pushOv({ type: 'kp', title: 'Кадр для общего фото · ' + groupShort(g), sub: 'После «Добавить» можно сразу набрать следующий.', value: '', hint: lastFrameHint(), goLabel: 'Добавить', closeLabel: 'Закрыть',
+    ok: function (v) {
+      var o = topOv(); g.frames = g.frames || [];
+      if (g.frames.indexOf(v) >= 0) { toast('Кадр ' + v + ' уже есть'); o.value = ''; renderOv(); return; }
+      g.frames.push(v); sh.lastFrame = v; save(); render(); toast('Добавлен кадр ' + v); o.value = ''; renderOv();
+    } });
+};
+A.obDel = function (d) { var g = curGroup(); g.frames.splice(+d.i, 1); go(); };
+A.obExtra = function (d) {
+  var g = curGroup(); g.obshExtra = g.obshExtra || {};
+  var kids = obshQty(g, d.id) - (g.obshExtra[d.id] || 0);
+  var v = (g.obshExtra[d.id] || 0) + (+d.d); if (kids + v < 0) return;
+  if (v) g.obshExtra[d.id] = v; else delete g.obshExtra[d.id];
+  go();
+};
+A.obNote = function () { var g = curGroup(); textBox('Примечание к общему фото', g.obshNote, function (v) { g.obshNote = v; go(); }, { sub: 'Например: «в кадре 4723 убрать пятна на щеках».' }); };
+
+// ---------------- настройки ----------------
+document.addEventListener('change', function (e) {
+  var t = e.target, s = S();
+  if (t.dataset.pf) {
+    var p = prod(t.dataset.id); if (!p) return;
+    if (t.dataset.pf === 'on') p.on = t.checked;
+    else if (t.dataset.pf === 'price') p.price = Math.max(0, parseInt(t.value, 10) || 0);
+    else p[t.dataset.pf] = t.value.trim();
+    save(); if (t.dataset.pf === 'on' || t.dataset.pf === 'kind') render();
+  } else if (t.dataset.st) {
+    var k = t.dataset.st;
+    if (k === 'keepOn') { s.keepOn = t.checked; keepScreen(); }
+    else if (k === 'threshold') s.threshold = Math.max(0, parseInt(t.value, 10) || 0);
+    else s[k] = t.value.trim();
+    save();
+  } else if (t.id === 'file-import') importBackup(t);
+});
+function usedProducts() {
+  var u = {};
+  DB.shoots.forEach(function (sh) { sh.groups.forEach(function (g) {
+    for (var n in g.children) { var ch = g.children[n]; ch.plots.forEach(function (p) { for (var id in p.items) u[id] = 1; }); for (var id2 in ch.obsh) u[id2] = 1; }
+    for (var id3 in (g.obshExtra || {})) u[id3] = 1;
+  }); });
+  return u;
+}
+A.prMove = function (d) { var l = S().products, i = +d.i, j = i + (+d.d); if (j < 0 || j >= l.length) return; var t = l[i]; l[i] = l[j]; l[j] = t; save(); render(); };
+A.prDel = function (d) {
+  var l = S().products, p = l[+d.i];
+  if (usedProducts()[p.id]) { toast('«' + p.label + '» есть в сохранённых съёмках — его можно только выключить галочкой'); return; }
+  confirmBox('Удалить товар «' + p.label + '»?', function () { l.splice(+d.i, 1); save(); render(); }, { danger: true, okLabel: 'Удалить' });
+};
+A.prAdd = function () {
+  textBox('Новый товар', '', function (v) {
+    if (!v) return;
+    S().products.push({ id: 'u' + uid(), label: v, name: v.toLowerCase(), price: 0, kind: 'souvenir', on: true });
+    save(); render(); toast('Добавлен. Проверьте цену и столбец Excel');
+  }, { sub: 'Название на кнопке, например «Брелок». Столбец в Excel и цену поправьте ниже.' });
+};
+A.stStep = function (d) {
+  var s = S(), k = d.k, v = s[k] + (+d.d);
+  if (k === 'plots') v = Math.min(60, Math.max(1, v)); else v = Math.min(10, Math.max(1, v));
+  s[k] = v; save(); render();
+};
+function keepScreen() { if (HAS_ANDROID) { try { Android.keepScreenOn(!!S().keepOn); } catch (e) {} } }
+
+// ---------------- отправка файлов ----------------
+function b64(u8) { var s = '', CH = 0x8000; for (var i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s); }
+function shareFile(name, u8, mime) {
+  if (HAS_ANDROID) { try { var r = Android.share(name, b64(u8), mime); if (r && r.indexOf('ERR') === 0) toast(r.slice(4)); } catch (e) { toast('Ошибка: ' + e.message); } return; }
+  if (!DESK && webShare(name, u8, mime)) return;
+  downloadFile(name, u8, mime);
+}
+function saveFile(name, u8, mime) {
+  if (HAS_ANDROID) { try { var r = Android.saveDownload(name, b64(u8), mime); toast(r.indexOf('OK') === 0 ? 'Сохранено: ' + r.slice(3) : r.slice(4)); } catch (e) { toast('Ошибка: ' + e.message); } return; }
+  downloadFile(name, u8, mime);
+}
+// iPhone (Safari): обычное меню «Поделиться» — почта, Telegram, WhatsApp, «Сохранить в Файлы»
+function webShare(name, u8, mime) {
+  try {
+    if (!navigator.share || !navigator.canShare || typeof File === 'undefined') return false;
+    var f = new File([u8], name, { type: mime });
+    if (!navigator.canShare({ files: [f] })) return false;
+    navigator.share({ files: [f], title: name }).catch(function (e) { if (e && e.name !== 'AbortError') downloadFile(name, u8, mime); });
+    return true;
+  } catch (e) { return false; }
+}
+function downloadFile(name, u8, mime) {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8], { type: mime })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+var XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function fileNameOf(sh) { return shootTitle(sh).replace(/[\\\/:*?"<>|]/g, '_') + '.xlsx'; }
+
+A.export = function () { pushOv({ type: 'export' }); };
+A.stats = function () { pushOv({ type: 'stats' }); };
+// итоги съёмки: суммы без общих / общие / всего, по товарам и по группам
+function shootStats(sh) {
+  var T = { kids: 0, plots: 0, shot: 0, pend: 0, gifts: 0, obFrames: 0, sum: 0, sumShot: 0, ob: 0, obQty: 0, prod: {}, groups: [] };
+  sh.groups.forEach(function (g) {
+    var G = { g: g, kids: 0, plots: 0, shot: 0, sum: 0, ob: 0, obQty: 0 };
+    kidNums(g).forEach(function (n) {
+      var ch = g.children[n]; if (!ch.plots.length) return;
+      G.kids++; if (giftOk(childSum(ch, false))) T.gifts++;
+      ch.plots.forEach(function (p) {
+        G.plots++; if (p.frame) G.shot++;
+        for (var id in p.items) {
+          var pr = prod(id); if (!pr || pr.kind === 'obsh') continue;
+          var q = p.items[id], m = q * (+pr.price || 0);
+          G.sum += m; if (p.frame) T.sumShot += m;
+          var P = T.prod[id] || (T.prod[id] = { q: 0, m: 0 }); P.q += q; P.m += m;
+        }
+      });
+    });
+    S().products.forEach(function (pr) {
+      if (pr.kind !== 'obsh') return;
+      var q = obshQty(g, pr.id); if (!q) return;
+      var m = q * (+pr.price || 0); G.ob += m; G.obQty += q;
+      var P = T.prod[pr.id] || (T.prod[pr.id] = { q: 0, m: 0 }); P.q += q; P.m += m;
+    });
+    T.kids += G.kids; T.plots += G.plots; T.shot += G.shot; T.sum += G.sum; T.ob += G.ob; T.obQty += G.obQty; T.obFrames += (g.frames || []).length;
+    if (G.kids || G.obQty) T.groups.push(G);
+  });
+  T.pend = T.plots - T.shot;
+  return T;
+}
+function vStats() {
+  var sh = curShoot(), T = shootStats(sh);
+  var line = function (a, b, cls) { return '<div class="stl' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><b>' + b + '</b></div>'; };
+  var h = '<h4>📊 Итоги съёмки</h4><div class="sub">' + esc(shootTitle(sh)) + '</div>';
+  h += '<div class="stbox">' + line('Без общих', money(T.sum)) + line('Общие (' + T.obQty + ' шт)', money(T.ob)) + line('Общий чек', money(T.sum + T.ob), 'tot') +
+    (T.pend ? '<div class="muted small" style="margin-top:4px">Из суммы без общих уже снято на ' + money(T.sumShot) + ', ещё не снято сюжетов: ' + T.pend + '</div>' : '') + '</div>';
+  h += '<div class="stbox">' + line('Детей с заказом', T.kids) + line('Сюжетов', T.plots + (T.pend ? ' <span class="muted small">(снято ' + T.shot + ')</span>' : '')) +
+    line('Средний заказ ребёнка', money(T.kids ? T.sum / T.kids : 0)) + (S().threshold > 0 ? line('🎁 От порога ' + money(S().threshold), T.gifts + ' ' + plural(T.gifts, 'ребёнок', 'ребёнка', 'детей')) : '') +
+    line('Кадров для общих', T.obFrames) + '</div>';
+  var pl = S().products.filter(function (p) { return T.prod[p.id]; });
+  if (pl.length) {
+    h += '<h3>По товарам</h3><table class="sttab"><tr><th></th><th>шт</th><th>сумма</th></tr>';
+    pl.forEach(function (p) { h += '<tr><td>' + esc(p.label) + '</td><td>' + T.prod[p.id].q + '</td><td>' + money(T.prod[p.id].m) + '</td></tr>'; });
+    h += '</table>';
+  }
+  if (T.groups.length > 1 || T.groups.length && T.groups[0].ob) {
+    h += '<h3>По группам</h3><table class="sttab"><tr><th></th><th>детей</th><th>без общих</th><th>общие</th><th>всего</th></tr>';
+    T.groups.forEach(function (G) { h += '<tr><td>' + esc(groupShort(G.g)) + '</td><td>' + G.kids + '</td><td>' + money(G.sum) + '</td><td>' + (G.obQty ? money(G.ob) + '<br><span class="muted small">' + G.obQty + ' шт</span>' : '—') + '</td><td><b>' + money(G.sum + G.ob) + '</b></td></tr>'; });
+    h += '</table>';
+  }
+  if (!T.plots && !T.obQty) h += '<div class="empty">Пока ничего не записано.</div>';
+  return h + '<div class="acts"><button class="btn" data-act="ovClose">Закрыть</button></div>';
+}
+function vExport() {
+  var sh = curShoot(), rep = analyze(sh);
+  var h = '<h4>Таблица для ретушёра</h4><div class="sub">' + esc(fileNameOf(sh)) + '</div>';
+  h += '<div class="okbox">В таблицу попадут: <b>' + rep.rows + '</b> ' + plural(rep.rows, 'кадр', 'кадра', 'кадров') + ', детей: ' + rep.kids + ', групп: ' + rep.groups +
+    (rep.gifts ? '<br>🎁 Эл. версии в подарок: ' + rep.gifts + ' ' + plural(rep.gifts, 'ребёнок', 'ребёнка', 'детей') + ' (отметка в столбце «' + esc(S().elecCol) + '»)' : '') + '</div>';
+  if (rep.pending.length) h += '<div class="warnbox"><b>Не сняты — в таблицу не попадут (' + rep.pending.length + '):</b><br>' + rep.pending.slice(0, 12).map(esc).join('<br>') + (rep.pending.length > 12 ? '<br>…' : '') + '</div>';
+  if (rep.dups.length) h += '<div class="warnbox"><b>Один кадр записан несколько раз:</b><br>' + rep.dups.map(esc).join('<br>') + '</div>';
+  if (rep.noFrames.length) h += '<div class="warnbox"><b>Заказаны общие, но нет кадров для общего фото:</b> ' + rep.noFrames.map(esc).join(', ') + '</div>';
+  if (DESK) h += '<button class="big primary" data-act="exSave">💾 Сохранить таблицу<br><span class="small" style="font-weight:400">в папку «Загрузки» — оттуда отправить почтой, в Telegram…</span></button><button class="btn" style="width:100%" data-act="ovClose">Закрыть</button>';
+  else h += '<button class="big primary" data-act="exShare">📤 Отправить<br><span class="small" style="font-weight:400">почта, Telegram, WhatsApp, ВКонтакте, Диск…</span></button>' +
+    '<button class="big" data-act="exSave">💾 Сохранить в телефон (' + (WEB_PHONE ? '«Файлы» → «Загрузки»' : '«Загрузки»') + ')</button><button class="btn" style="width:100%" data-act="ovClose">Закрыть</button>';
+  return h;
+}
+function analyze(sh) {
+  var r = { rows: 0, kids: 0, groups: 0, gifts: 0, pending: [], dups: [], noFrames: [] }, seen = {};
+  sh.groups.forEach(function (g) {
+    var any = false;
+    kidNums(g).forEach(function (n) {
+      var ch = g.children[n], shot = 0;
+      ch.plots.forEach(function (p) {
+        if (!p.frame) { r.pending.push(groupShort(g) + ' № ' + n + ' — сюжет ' + p.plot); return; }
+        shot++; r.rows++;
+        var where = groupShort(g) + ' № ' + n;
+        if (seen[p.frame]) { if (seen[p.frame].indexOf(where) < 0) seen[p.frame].push(where); r.dups.push('кадр ' + p.frame); } else seen[p.frame] = [where];
+      });
+      if (shot) { r.kids++; any = true; if (giftOk(childSum(ch, true))) r.gifts++; }
+    });
+    var ob = 0; S().products.forEach(function (p) { if (p.kind === 'obsh') ob += obshQty(g, p.id); });
+    if (ob && !(g.frames || []).length) r.noFrames.push(groupShort(g));
+    if (any || ob) r.groups++;
+  });
+  r.dups = r.dups.filter(function (x, i, a) { return a.indexOf(x) === i; }).map(function (x) { return x + ': ' + seen[x.slice(5)].join(', '); });
+  return r;
+}
+A.exShare = function () { var sh = curShoot(); shareFile(fileNameOf(sh), buildOrderXlsx(sh), XLSX_MIME); };
+A.exSave = function () { var sh = curShoot(); saveFile(fileNameOf(sh), buildOrderXlsx(sh), XLSX_MIME); };
+
+// резервная копия
+A.backupShare = function () {
+  var d = new Date(), name = 'Заявки — копия ' + pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + '.json';
+  shareFile(name, utf8(JSON.stringify(DB)), 'application/json');
+};
+A.backupLoad = function () { document.getElementById('file-import').click(); };
+function importBackup(inp) {
+  var f = inp.files && inp.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    inp.value = '';
+    var db; try { db = JSON.parse(rd.result); } catch (e) { toast('Это не файл копии'); return; }
+    if (!db || !db.shoots || !db.settings) { toast('Это не файл копии'); return; }
+    confirmBox('В копии ' + db.shoots.length + ' ' + plural(db.shoots.length, 'съёмка', 'съёмки', 'съёмок') + '. Добавить их к текущим (одинаковые заменятся) и взять настройки из копии?', function () {
+      db.shoots.forEach(function (s) { DB.shoots = DB.shoots.filter(function (x) { return x.id !== s.id; }); DB.shoots.push(s); });
+      DB.settings = db.settings; var d0 = defaultSettings(); for (var k in d0) if (DB.settings[k] === undefined) DB.settings[k] = d0[k];
+      save(); render(); toast('Копия загружена');
+    }, { okLabel: 'Загрузить' });
+  };
+  rd.readAsText(f);
+}
+
+// ============================================================
+//  Построение таблицы Excel (формат, который понимают BAT-файлы)
+// ============================================================
+function dimsOf(s) { var m = String(s).toLowerCase().match(/(\d+)\s*(?:[хx×*]|на)\s*(\d+)/); if (!m) return null; var a = +m[1], b = +m[2]; if (a > b) { var t = a; a = b; b = t; } return a + 'x' + b; }
+function isPlainSize(s) { return String(s).toLowerCase().replace(/(\d+)\s*(?:[хx×*]|на)\s*(\d+)/, '').replace(/фото|печать|формат|размер|см/g, '').replace(/[^a-zа-яё]/g, '') === ''; }
+function usedInShoot(sh) {
+  var u = {};
+  sh.groups.forEach(function (g) {
+    for (var n in g.children) { var ch = g.children[n]; ch.plots.forEach(function (p) { if (p.frame) for (var id in p.items) u[id] = 1; }); for (var id2 in ch.obsh) if (ch.obsh[id2] > 0) u[id2] = 1; }
+    for (var id3 in (g.obshExtra || {})) if (obshQty(g, id3) > 0) u[id3] = 1;
+  });
+  return u;
+}
+// столбцы размеров: обычные товары + общие кладутся в столбец своего размера (как в заявках: блок «Общие» под таблицей)
+function columnsOf(sh) {
+  // сувениры — только если их заказали (пустой столбец сувенира сбивает «Проверку по таблице»)
+  var used = usedInShoot(sh), list = S().products.filter(function (p) { return used[p.id] || (p.on && p.kind !== 'souvenir'); }), cols = [];
+  list.forEach(function (p) { if (p.kind !== 'obsh') cols.push({ title: (p.name || p.label).trim(), main: p, obsh: [] }); });
+  list.forEach(function (p) {
+    if (p.kind !== 'obsh') return;
+    var d = dimsOf(p.name || p.label), c = null;
+    if (d) cols.forEach(function (x) { if (!c && x.main && x.main.kind === 'photo' && isPlainSize(x.title) && dimsOf(x.title) === d) c = x; });
+    if (!c && d) cols.forEach(function (x) { if (!c && !x.main && dimsOf(x.title) === d) c = x; });
+    if (!c) { c = { title: (p.name || p.label).trim(), main: null, obsh: [] }; cols.push(c); }
+    c.obsh.push(p);
+  });
+  return cols;
+}
+function colName(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function numOrText(v) { return /^\d{1,9}$/.test(String(v)) ? parseInt(v, 10) : String(v); }
+
+// стили (номера в styles.xml): 1 заголовок, 2 ячейка по центру, 3 текст с переносом, 4 итог, 5 деньги, 6 деньги жирные, 7 жирный, 8 отметка зелёная, 9 ячейка текст,
+// 10 итог-число и 11 итог-деньги: ноль не показывается (формат «0;-0;;@»), значение в ячейке остаётся 0
+function buildOrderXlsx(sh) {
+  var s = S(), cols = columnsOf(sh), nC = cols.length;
+  var cNote = 2 + nC, cGroup = cNote + 1, cChild = cNote + 2, cEl = cNote + 3;
+  // ---- Лист1 ----
+  var rows = [];
+  var head = ['сюжет', 'кадр'].concat(cols.map(function (c) { return c.title; })).concat(['Примечание', 'группа', 'ребёнок', s.elecCol || 'электронные']);
+  rows.push(head.map(function (h) { return { v: h, s: 1 }; }));
+  var list = [];
+  sh.groups.forEach(function (g, gi) {
+    kidNums(g).forEach(function (n) {
+      var ch = g.children[n], gift = giftOk(childSum(ch, true));
+      ch.plots.forEach(function (p) { if (p.frame) list.push({ g: g, gi: gi, n: +n, ch: ch, p: p, gift: gift }); });
+    });
+  });
+  list.sort(function (a, b) {
+    return a.gi - b.gi || (s.rowOrder === 'frame' ? frameNum(a.p.frame) - frameNum(b.p.frame) : (a.n - b.n || frameNum(a.p.frame) - frameNum(b.p.frame)));
+  });
+  var seenKid = {};
+  list.forEach(function (x) {
+    var key = x.g.id + '|' + x.n, notes = [];
+    if (x.p.note) notes.push(x.p.note);
+    if (!seenKid[key] && x.ch.note) notes.push(x.ch.note);
+    seenKid[key] = 1;
+    var r = [{ v: x.p.plot, s: 2 }, { v: numOrText(x.p.frame), s: 2 }];
+    cols.forEach(function (c) { var q = c.main ? (x.p.items[c.main.id] || 0) : 0; r.push({ v: q || '', s: 2 }); });
+    r.push({ v: notes.join('; '), s: 3 }, { v: groupLabel(x.g), s: 2 }, { v: x.n, s: 2 }, { v: x.gift ? (s.elecMark || 'да') : '', s: x.gift ? 8 : 2 });
+    rows.push(r);
+  });
+  var last = rows.length; // номер последней строки с кадром
+  var tot = [{ v: 'ВСЕГО:', s: 4 }, { v: '', s: 4 }];
+  cols.forEach(function (c, j) {
+    var L = colName(2 + j), sum = 0;
+    for (var i = 1; i < rows.length; i++) { var v = rows[i][2 + j].v; if (typeof v === 'number') sum += v; }
+    tot.push({ f: 'SUM(' + L + '2:' + L + Math.max(2, last) + ')', v: sum, s: 10 });
+  });
+  var np = list.length;
+  tot.push({ v: np + ' ' + plural(np, 'сюжет', 'сюжета', 'сюжетов'), s: 4 }, { v: '', s: 4 }, { v: '', s: 4 }, { v: '', s: 4 });
+  rows.push(tot);
+  // блок «Общие»
+  var obRows = [];
+  sh.groups.forEach(function (g) {
+    var r = [null, { v: groupLabel(g), s: 9 }], any = false;
+    cols.forEach(function (c) { var q = 0; c.obsh.forEach(function (p) { q += obshQty(g, p.id); }); if (q) any = true; r.push({ v: q || '', s: 2 }); });
+    r.push({ v: g.obshNote || '', s: 3 });
+    if (any) obRows.push(r);
+  });
+  var merges = [];
+  if (obRows.length) {
+    rows.push(null);
+    rows.push([null, { v: 'Общие', s: 7 }]);
+    obRows.forEach(function (r) { rows.push(r); });
+  }
+  if ((sh.note || '').trim()) {
+    rows.push(null);
+    var nr = [{ v: sh.note.trim(), s: 3 }]; rows.push(nr); nr.ht = Math.min(400, 18 * Math.ceil(sh.note.length / 110) + 6);
+    merges.push('A' + rows.length + ':' + colName(cNote) + rows.length);
+  }
+  var widths = [8, 9].concat(cols.map(function (c) { return Math.max(8, Math.min(16, c.title.length + 3)); })).concat([42, 12, 10, Math.max(12, (s.elecCol || '').length + 3)]);
+  var sheets = [{ name: 'Лист1', rows: rows, cols: widths, merges: merges }];
+
+  // ---- лист «Общие»: кадры-кандидаты по группам ----
+  var gf = sh.groups.filter(function (g) { return (g.frames || []).length; });
+  if (gf.length) {
+    var orows = [gf.map(function (g) { return { v: groupLabel(g), s: 1 }; })], maxN = 0;
+    gf.forEach(function (g) { maxN = Math.max(maxN, g.frames.length); });
+    for (var i = 0; i < maxN; i++) orows.push(gf.map(function (g) { return g.frames[i] != null ? { v: numOrText(g.frames[i]), s: 2 } : null; }));
+    sheets.push({ name: 'Общие', rows: orows, cols: gf.map(function () { return 11; }) });
+  }
+
+  // ---- лист «По детям»: суммы и порог формулами ----
+  var mains = cols.filter(function (c) { return c.main; }).map(function (c) { return c.main; });
+  // столбцы общих на листе «По детям» — только если общие записаны у детей (сейчас общие пишутся на группу)
+  var obs = []; cols.forEach(function (c) { c.obsh.forEach(function (p) {
+    var any = false; sh.groups.forEach(function (g) { for (var n in g.children) if (g.children[n].obsh[p.id]) any = true; });
+    if (any) obs.push(p);
+  }); });
+  var c0 = 3, cSum = c0 + mains.length, cOb = cSum + 1, cGift = cOb + obs.length, cKN = cGift + 1;
+  var krows = [], kh = [{ v: 'группа', s: 1 }, { v: '№ ребёнка', s: 1 }, { v: 'снятые кадры', s: 1 }];
+  mains.forEach(function (p) { kh.push({ v: p.name || p.label, s: 1 }); });
+  kh.push({ v: 'Сумма без общих', s: 1 });
+  obs.forEach(function (p) { kh.push({ v: p.label, s: 1 }); });
+  kh.push({ v: 'Эл. версии в подарок', s: 1 }, { v: 'Примечание', s: 1 });
+  krows.push(kh);
+  var pr = [{ v: 'цена, ₽', s: 7 }, null, null];
+  mains.forEach(function (p) { pr.push({ v: +p.price || 0, s: 5 }); });
+  pr.push({ v: 'порог →', s: 7 });
+  obs.forEach(function (p) { pr.push({ v: +p.price || 0, s: 5 }); });
+  pr.push({ v: s.threshold, s: 6 });
+  krows.push(pr);
+  var rng = mains.length ? colName(c0) + '$2:' + colName(cSum - 1) + '$2' : null;
+  sh.groups.forEach(function (g) {
+    kidNums(g).forEach(function (n) {
+      var ch = g.children[n], shotFrames = [], q = {}, sum = 0, anyOb = false;
+      ch.plots.forEach(function (p) { if (!p.frame) return; shotFrames.push(p.frame); for (var id in p.items) q[id] = (q[id] || 0) + p.items[id]; });
+      obs.forEach(function (p) { if (ch.obsh[p.id]) anyOb = true; });
+      if (!shotFrames.length && !anyOb) return;
+      var R = krows.length + 1, r = [{ v: groupLabel(g), s: 9 }, { v: +n, s: 2 }, { v: shotFrames.join(', '), s: 3 }];
+      mains.forEach(function (p) { var v = q[p.id] || 0; sum += v * (+p.price || 0); r.push({ v: v || '', s: 2 }); });
+      r.push(rng ? { f: 'SUMPRODUCT(' + rng.replace(/^([A-Z]+)\$2:([A-Z]+)\$2$/, '$$$1$$2:$$$2$$2') + ',' + colName(c0) + R + ':' + colName(cSum - 1) + R + ')', v: sum, s: 5 } : { v: 0, s: 5 });
+      obs.forEach(function (p) { r.push({ v: ch.obsh[p.id] || '', s: 2 }); });
+      var gift = giftOk(sum);
+      r.push({ f: 'IF(' + colName(cSum) + R + '>=$' + colName(cGift) + '$2,"' + (s.elecMark || 'да').replace(/"/g, '""') + '","")', v: gift ? (s.elecMark || 'да') : '', s: gift ? 8 : 2 });
+      r.push({ v: ch.note || '', s: 3 });
+      krows.push(r);
+    });
+  });
+  var kl = krows.length;
+  if (kl > 2) {
+    var kt = [{ v: 'ИТОГО', s: 4 }, { v: '', s: 4 }, { v: '', s: 4 }];
+    for (var c = c0; c < cGift; c++) {
+      var L = colName(c), sm = 0;
+      for (var i2 = 2; i2 < kl; i2++) { var cell = krows[i2][c]; if (cell && typeof cell.v === 'number') sm += cell.v; }
+      kt.push({ f: 'SUM(' + L + '3:' + L + kl + ')', v: sm, s: c === cSum ? 11 : 10 });
+    }
+    kt.push({ f: 'COUNTIF(' + colName(cGift) + '3:' + colName(cGift) + kl + ',"?*")', v: krows.slice(2).filter(function (r) { return r[cGift].v; }).length, s: 10 }, { v: '', s: 4 });
+    krows.push(kt);
+  }
+  var kw = [12, 10, 26].concat(mains.map(function () { return 10; })).concat([14]).concat(obs.map(function () { return 12; })).concat([14, 30]);
+  sheets.push({ name: 'По детям', rows: krows, cols: kw });
+  return buildXlsx(sheets);
+}
+
+// ---------------- простой писатель xlsx (zip без сжатия) ----------------
+function xesc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''); }
+function buildXlsx(sheets) {
+  var sst = [], sstMap = {};
+  function si(s) { if (!(('k' + s) in sstMap)) { sstMap['k' + s] = sst.length; sst.push(s); } return sstMap['k' + s]; }
+  var files = [], NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  sheets.forEach(function (sh, i) {
+    var x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet ' + NS + '><sheetViews><sheetView workbookViewId="0"' + (i === 0 ? ' tabSelected="1"' : '') + '/></sheetViews><sheetFormatPr defaultRowHeight="15"/>';
+    if (sh.cols && sh.cols.length) x += '<cols>' + sh.cols.map(function (w, j) { return '<col min="' + (j + 1) + '" max="' + (j + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>';
+    x += '<sheetData>';
+    sh.rows.forEach(function (row, r) {
+      if (!row) return;
+      var cells = '';
+      row.forEach(function (c, j) {
+        if (c == null) return;
+        var ref = colName(j) + (r + 1), st = c.s ? ' s="' + c.s + '"' : '';
+        if (c.f != null) {
+          if (typeof c.v === 'number') cells += '<c r="' + ref + '"' + st + '><f>' + xesc(c.f) + '</f><v>' + c.v + '</v></c>';
+          else cells += '<c r="' + ref + '"' + st + ' t="str"><f>' + xesc(c.f) + '</f><v>' + xesc(c.v == null ? '' : c.v) + '</v></c>';
+        } else if (c.v === '' || c.v == null) { if (c.s) cells += '<c r="' + ref + '"' + st + '/>'; }
+        else if (typeof c.v === 'number') cells += '<c r="' + ref + '"' + st + '><v>' + c.v + '</v></c>';
+        else cells += '<c r="' + ref + '"' + st + ' t="s"><v>' + si(String(c.v)) + '</v></c>';
+      });
+      x += '<row r="' + (r + 1) + '"' + (row.ht ? ' ht="' + row.ht + '" customHeight="1"' : '') + '>' + cells + '</row>';
+    });
+    x += '</sheetData>';
+    if (sh.merges && sh.merges.length) x += '<mergeCells count="' + sh.merges.length + '">' + sh.merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>';
+    x += '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape"/></worksheet>';
+    files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', text: x });
+  });
+  var wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook ' + NS + '><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="20000" windowHeight="12000"/></bookViews><sheets>' +
+    sheets.map(function (sh, i) { return '<sheet name="' + xesc(sh.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>';
+  var wbr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    sheets.map(function (sh, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+    '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '<Relationship Id="rId' + (sheets.length + 2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>';
+  var ss = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' + sst.length + '" uniqueCount="' + sst.length + '">' +
+    sst.map(function (t) { return '<si><t xml:space="preserve">' + xesc(t) + '</t></si>'; }).join('') + '</sst>';
+  var B = '<border><left style="thin"><color rgb="FFA6A6A6"/></left><right style="thin"><color rgb="FFA6A6A6"/></right><top style="thin"><color rgb="FFA6A6A6"/></top><bottom style="thin"><color rgb="FFA6A6A6"/></bottom><diagonal/></border>';
+  var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0 &quot;₽&quot;"/><numFmt numFmtId="165" formatCode="0;-0;;@"/><numFmt numFmtId="166" formatCode="#,##0 &quot;₽&quot;;-#,##0 &quot;₽&quot;;;@"/></numFmts>' +
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts>' +
+    '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFDDE6F5"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFD9F2D0"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' + B + '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="164" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+    '<xf numFmtId="165" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="166" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    sheets.map(function (sh, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>';
+  var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  var all = [{ name: '[Content_Types].xml', text: ct }, { name: '_rels/.rels', text: rels }, { name: 'xl/workbook.xml', text: wb }, { name: 'xl/_rels/workbook.xml.rels', text: wbr },
+    { name: 'xl/styles.xml', text: styles }, { name: 'xl/sharedStrings.xml', text: ss }].concat(files);
+  return zipStore(all.map(function (f) { return { name: f.name, data: utf8(f.text) }; }));
+}
+var CRC_T = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  var parts = [], central = [], off = 0;
+  files.forEach(function (f) {
+    var nm = utf8(f.name), d = f.data, crc = crc32(d);
+    var lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, 0, true); lh.setUint16(12, 0x5A21, true); lh.setUint32(14, crc, true); lh.setUint32(18, d.length, true); lh.setUint32(22, d.length, true);
+    lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), nm, d);
+    var ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, 0, true); ch.setUint16(14, 0x5A21, true); ch.setUint32(16, crc, true); ch.setUint32(20, d.length, true); ch.setUint32(24, d.length, true);
+    ch.setUint16(28, nm.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
+    ch.setUint32(38, 0, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), nm);
+    off += 30 + nm.length + d.length;
+  });
+  var csz = 0; central.forEach(function (p) { csz += p.length; });
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, csz, true); end.setUint32(16, off, true); end.setUint16(20, 0, true);
+  var all = parts.concat(central, [new Uint8Array(end.buffer)]), total = 0;
+  all.forEach(function (p) { total += p.length; });
+  var out = new Uint8Array(total), pos = 0;
+  all.forEach(function (p) { out.set(p, pos); pos += p.length; });
+  return out;
+}
+
+// ============================================================
+//  Компьютер (Windows / Mac): то же приложение, плюс клавиатура и широкий экран.
+//  На телефоне (HAS_ANDROID) ничего из этого не включается.
+// ============================================================
+// телефон без нашего Android-приложения (iPhone через Safari / «На экран Домой») — без клавиатурных подсказок
+var WEB_PHONE = !HAS_ANDROID && (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)));
+var DESK = !HAS_ANDROID && !WEB_PHONE;
+// клавиши товаров в окне сюжета — по физическим клавишам (работают и в русской, и в английской раскладке)
+var HK_CODES = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM'];
+var HK_RU = ['Й', 'Ц', 'У', 'К', 'Е', 'Н', 'Г', 'Ш', 'Щ', 'З', 'Ф', 'Ы', 'В', 'А', 'П', 'Р', 'О', 'Л', 'Д', 'Я', 'Ч', 'С', 'М', 'И', 'Т', 'Ь'];
+function plotProducts(o) { return S().products.filter(function (p) { return p.kind !== 'obsh' && (p.on || o.items[p.id]); }); }
+function hkLabel(i) { return DESK && i < HK_RU.length ? '<span class="hk">' + HK_RU[i] + '</span>' : ''; }
+function hintText() {
+  var o = topOv();
+  if (o) switch (o.type) {
+    case 'kp': return 'Цифры — номер · Backspace — стереть · Enter — ' + esc(o.goLabel || 'Готово').toLowerCase() + ' · Esc — отмена';
+    case 'plot': return 'Цифры — № сюжета · буква на кнопке — товар (ещё раз — +1 шт) · + / − — количество · Enter — готово · Shift+Enter — готово и ещё сюжет · Esc — отмена';
+    case 'menu': return '1–9 — пункт меню · Esc — закрыть';
+    case 'confirm': return 'Enter — да · Esc — отмена';
+    case 'newGroup': return 'Цифры — номер группы · Enter — готово · Esc — отмена';
+    case 'text': return (o.multi ? 'Ctrl+Enter' : 'Enter') + ' — готово · Esc — отмена';
+    case 'shootForm': return 'Enter — ' + (o.id ? 'сохранить' : 'создать') + ' · Esc — отмена';
+    case 'export': return 'Enter — сохранить таблицу · Esc — закрыть';
+    default: return 'Esc — закрыть';
+  }
+  if (UI.view === 'group') return 'Цифры — № ребёнка, Enter — открыть · → — следующий № · О — общее фото · Ctrl+← / → — другая группа · Esc — к съёмкам';
+  if (UI.view === 'child') return 'Enter — кадр для неснятого сюжета · + — новый сюжет · ← / → — предыдущий / следующий ребёнок · цифры — другой ребёнок · Ctrl+← / → — группа · Esc — к группе';
+  if (UI.view === 'obsh') return 'Цифры — кадр для общего фото · Esc — к группе';
+  if (UI.view === 'home') return 'Enter — открыть последнюю съёмку';
+  return '';
+}
+function renderHint() {
+  if (!DESK) return;
+  var el = document.getElementById('khint'); if (!el) { el = document.createElement('div'); el.id = 'khint'; document.body.appendChild(el); }
+  el.innerHTML = '⌨ ' + hintText();
+}
+function switchGroup(d) {
+  var sh = curShoot(); if (!sh || !sh.groups.length) return;
+  var i = 0; sh.groups.forEach(function (g, j) { if (g.id === UI.groupId) i = j; });
+  var g = sh.groups[i + d]; if (g) A.openGroup({ id: g.id });
+}
+function prevKid() {
+  var g = curGroup(), nums = kidNums(g), prev = null;
+  nums.forEach(function (n) { if (+n < +UI.childNum) prev = n; });
+  if (prev) A.openChild({ g: g.id, n: prev });
+}
+function onKey(e) {
+  var k = e.key, t = e.target, o = topOv();
+  var inField = t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'checkbox';
+  if (k === 'Escape') { if (inField) t.blur(); if (window.onBack()) e.preventDefault(); return; }
+  if (inField) {
+    if (k === 'Enter' && o && !e.isComposing) {
+      if (o.type === 'text' && (!o.multi || e.ctrlKey)) { e.preventDefault(); A.textOk(); }
+      else if (o.type === 'newGroup') { e.preventDefault(); A.ngOk(); }
+      else if (o.type === 'shootForm') { e.preventDefault(); A.sfOk(); }
+    }
+    return;
+  }
+  var shootView = UI.view === 'group' || UI.view === 'child' || UI.view === 'obsh';
+  if (e.ctrlKey && !e.altKey && !o && shootView && (k === 'ArrowLeft' || k === 'ArrowRight')) { e.preventDefault(); switchGroup(k === 'ArrowLeft' ? -1 : 1); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var dig = /^[0-9]$/.test(k) ? k : null;
+  var plus = k === '+' || k === '=' || e.code === 'NumpadAdd', minus = k === '-' || e.code === 'NumpadSubtract';
+  var done = function () { e.preventDefault(); };
+  if (o) {
+    if (o.type === 'kp') {
+      if (dig) { A.kpk({ k: dig }); return done(); }
+      if (k === 'Backspace') { A.kpk({ k: 'del' }); return done(); }
+      if (k === 'Enter') { A.kpk({ k: 'ok' }); return done(); }
+    } else if (o.type === 'confirm') {
+      if (k === 'Enter') { A.confirmOk(); return done(); }
+    } else if (o.type === 'menu') {
+      if (dig && +dig >= 1 && +dig <= o.items.length) { A.menuItem({ i: +dig - 1 }); return done(); }
+    } else if (o.type === 'export') {
+      if (k === 'Enter') { A.exSave(); return done(); }
+    } else if (o.type === 'stats') {
+      if (k === 'Enter') { popOv(); return done(); }
+    } else if (o.type === 'newGroup') {
+      if (dig) {
+        var now = Date.now(), b = (o.kbT && now - o.kbT < 1300 ? o.kb || '' : '') + dig;
+        o.kb = b.replace(/^0+/, '').slice(-2); o.kbT = now;
+        o.title = document.getElementById('ng-name').value; o.num = o.kb; renderOv(); return done();
+      }
+      if (k === 'Backspace') { o.title = document.getElementById('ng-name').value; o.num = ''; o.kb = ''; renderOv(); return done(); }
+      if (k === 'Enter') { A.ngOk(); return done(); }
+    } else if (o.type === 'plot') {
+      if (dig) {
+        var now2 = Date.now(), b2 = (o.kbT && now2 - o.kbT < 1300 ? o.kb || '' : '') + dig, max = Math.max(S().plots, o.plot || 0);
+        if (+b2 > max) b2 = dig;
+        o.kb = b2; o.kbT = now2; if (+b2 >= 1) o.plot = +b2; renderOv(); return done();
+      }
+      var hi = HK_CODES.indexOf(e.code), pl = plotProducts(o);
+      if (hi >= 0 && hi < pl.length) { var id = pl[hi].id; o.items[id] = (o.items[id] || 0) + 1; o.lastId = id; renderOv(); return done(); }
+      if ((plus || minus) && o.lastId && o.items[o.lastId]) {
+        o.items[o.lastId] += plus ? 1 : -1; if (o.items[o.lastId] <= 0) delete o.items[o.lastId];
+        renderOv(); return done();
+      }
+      if (k === 'Enter') { A.peSave({ more: e.shiftKey ? '1' : '' }); return done(); }
+    }
+    return;
+  }
+  if (UI.view === 'home') { if (k === 'Enter' && DB.shoots.length) { var l = DB.shoots.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || b.created - a.created; }); A.openShoot({ id: (DB.last && DB.last.shootId && DB.shoots.some(function (x) { return x.id === DB.last.shootId; })) ? DB.last.shootId : l[0].id }); return done(); } return; }
+  if (!curShoot() || !curGroup()) return;
+  var g = curGroup();
+  if (UI.view === 'group') {
+    if (dig) { A.gk({ k: dig }); return done(); }
+    if (k === 'Backspace') { A.gk({ k: 'del' }); return done(); }
+    if (k === 'Enter' && UI.gnum) { A.gk({ k: 'ok' }); return done(); }
+    if (k === 'ArrowRight' && kidNums(g).length) { A.openChild({ g: g.id, n: nextKidNum(g) }); return done(); }
+    if (e.code === 'KeyJ') { A.openObsh(); return done(); }
+  } else if (UI.view === 'child' && curChild()) {
+    if (dig) { A.newKid(); topOv().value = dig; renderOv(); return done(); }
+    if (k === 'Enter') {
+      var p = curChild().plots.filter(function (x) { return !x.frame; })[0];
+      if (p) A.setFrame({ g: g.id, n: UI.childNum, id: p.id }); else A.addPlot();
+      return done();
+    }
+    if (plus) { A.addPlot(); return done(); }
+    if (k === 'ArrowRight') { A.openChild({ g: g.id, n: String(+UI.childNum + 1) }); return done(); }
+    if (k === 'ArrowLeft') { prevKid(); return done(); }
+  } else if (UI.view === 'obsh') {
+    if (dig) { A.obAdd(); topOv().value = dig; renderOv(); return done(); }
+  }
+}
+if (DESK) {
+  document.documentElement.className += ' desk';
+  document.addEventListener('keydown', onKey);
+}
+
+// ---------------- запуск ----------------
+(function start() {
+  if (DB.last && DB.last.shootId) {
+    UI.shootId = DB.last.shootId; UI.groupId = DB.last.groupId; UI.childNum = DB.last.childNum;
+    UI.view = curShoot() ? (DB.last.view === 'settings' ? 'home' : DB.last.view) : 'home';
+    if (UI.view === 'child' && !curChild()) UI.view = 'group';
+  }
+  keepScreen();
+  render();
+  // сайт (iPhone): работа без интернета и иконка для экрана «Домой»
+  if (/^https?:$/.test(location.protocol)) {
+    var ln = document.createElement('link'); ln.rel = 'manifest'; ln.href = 'manifest.webmanifest'; document.head.appendChild(ln);
+    if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
+    if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
+  }
+})();
+</script>
+</body>
+</html>
