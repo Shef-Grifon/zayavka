@@ -117,6 +117,22 @@ body.hasbbar{padding-bottom:90px;padding-bottom:calc(90px + env(safe-area-inset-
 .qline .lbl{margin-right:8px;flex:1 1 130px;font-weight:600}
 .acts{display:flex;margin:14px -4px 0;flex-wrap:wrap}
 .acts .btn{flex:1;margin:4px}
+.stl.ind{font-size:14px;padding-top:2px;padding-bottom:2px}.stl.ind span{padding-left:10px}.stl.ind b{font-weight:600;color:#475569}.stl.pend b{color:#b45309}
+/* экран сюжета (вариант «Б»): всё помещается без прокрутки, кнопки всегда внизу */
+.sheet.pe{padding-bottom:0}
+.sheet.pe .pe-h{font-size:17px}
+.sheet.pe h3{margin:8px 0 4px;font-size:13px}
+.sheet.pe .pn{width:calc(12.5% - 6px);height:42px;font-size:18px;border-radius:9px}
+.sheet.pe .pbtn{min-height:48px;padding:6px 8px;font-size:15px;line-height:1.2}
+.sheet.pe .pbtn small{font-size:12px}
+.pq{display:flex;align-items:center;padding:3px 3px 3px 6px!important}
+.pql{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;font-size:13px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+.pqs{display:flex;align-items:center;flex:none}
+.pqb{width:30px;height:38px;border:1.5px solid #2457c5;background:#fff;color:#2457c5;border-radius:9px;font-size:22px;font-weight:700;padding:0;line-height:1}
+.pqn{min-width:24px;height:38px;border:0;background:none;font-size:19px;font-weight:700;color:#1e3a8a;padding:0 2px}
+.pnote{border-left-color:#cbd5e1!important;color:#475569}
+.sheet.pe .acts{position:sticky;bottom:0;z-index:1;background:#fff;margin:8px -12px 0;padding:4px 8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));border-top:1px solid #e5e7eb}
+.sheet.pe .acts .btn{padding:11px 6px;font-size:15px}
 .menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:15px 8px;font-size:17px;border-top:1px solid #d9dee7}
 .menu button.danger{color:#b91c1c}
 .field{display:block;margin:8px 0}
@@ -603,7 +619,7 @@ function vSettings() {
       '<div class="setl"><span>Кнопки номеров групп: от 1 до<br><span class="muted small">(номер больше — кнопка «другой» или цифрами в поле названия)</span></span><span class="stp"><button data-act="stStep" data-k="groupNums" data-d="-1">−</button><b>' + s.groupNums + '</b><button data-act="stStep" data-k="groupNums" data-d="1">+</button></span></div>' +
       '<div class="setl"><span>Город<br><span class="muted small">(пишется в названии каждой новой съёмки)</span></span><input type="text" data-st="city" value="' + esc(s.city) + '"></div>' +
       '<div class="setl"><span>Перед названием сада<br><span class="muted small">(ставится само; пусто — не ставить)</span></span><input type="text" data-st="gardenPrefix" value="' + esc(s.gardenPrefix) + '"></div>' +
-      '<div class="setl"><span>Экран не гаснет' + (HAS_ANDROID ? '' : '<br><span class="muted small">(работает в приложении для Android)</span>') + '</span><input type="checkbox" class="sw" data-st="keepOn"' + (s.keepOn ? ' checked' : '') + '></div></div>';
+      '<div class="setl"><span>Экран не гаснет' + (HAS_ANDROID || WAKE_OK ? '' : '<br><span class="muted small">(этот браузер не умеет; на iPhone нужна iOS 16.4 или новее)</span>') + '</span><input type="checkbox" class="sw" data-st="keepOn"' + (s.keepOn ? ' checked' : '') + '></div></div>';
   } else if (sec.id === 'xlsx') {
     h += '<div class="card">' +
       '<div class="setl" style="border-top:0"><span>Лист «По детям» с ценами и суммами<br><span class="muted small">Выключено — ретушёр не видит цен. В таблице остаются только кадры, размеры, количество, примечания и общие.</span></span><input type="checkbox" class="sw" data-st="kidsSheet"' + (s.kidsSheet ? ' checked' : '') + '></div>' +
@@ -679,7 +695,7 @@ function renderOv() {
   // то же окно перерисовывается (нажали количество и т.п.) — прокрутку не сбрасываем
   var old = el.querySelector('.sheet');
   if (old && renderOv.last) renderOv.last._st = old.scrollTop;
-  el.innerHTML = '<div class="back" data-act="ovClose"></div><div class="sheet">' + h + '</div>';
+  el.innerHTML = '<div class="back" data-act="ovClose"></div><div class="sheet' + (o.type === 'plot' ? ' pe' : '') + '">' + h + '</div>';
   renderOv.last = o;
   renderHint();
   if (o._st) el.querySelector('.sheet').scrollTop = o._st;
@@ -687,24 +703,21 @@ function renderOv() {
   if (o.type === 'text' || o.type === 'newGroup' && o.rename) { var t = document.getElementById(o.type === 'text' ? 'tx' : 'ng-name'); if (t) setTimeout(function () { t.focus(); }, 60); }
 }
 function vPlotEditor(o) {
-  var s = S(), h = '<h4>' + (o.pid ? 'Сюжет' : 'Новый сюжет') + ' · ребёнок № ' + esc(UI.childNum) + '</h4><h3 style="margin-top:6px">Номер сюжета</h3><div class="pgrid">';
+  var s = S(), h = '<h4 class="pe-h">' + (o.pid ? 'Сюжет' : 'Новый сюжет') + ' · ребёнок № ' + esc(UI.childNum) + '</h4><h3 style="margin-top:6px">Номер сюжета</h3><div class="pgrid">';
   var n = Math.max(s.plots, o.plot || 0);
   for (var i = 1; i <= n; i++) h += '<button class="pn' + (o.plot === i ? ' on' : '') + '" data-act="pePlot" data-n="' + i + '">' + i + '</button>';
   h += '</div><h3>Что заказали</h3><div class="pgrid2">';
+  // вариант «Б»: количество прямо в плитке (− 1 +), отдельного блока «Количество» нет
   plotProducts(o).forEach(function (p, pi) {
-    h += '<button class="pbtn k-' + p.kind + (o.items[p.id] ? ' on' : '') + '" data-act="peProd" data-id="' + p.id + '">' + hkLabel(pi) + esc(p.label) + '<small>' + (o.items[p.id] ? '× ' + o.items[p.id] + ' шт' : money(p.price)) + '</small></button>';
+    var q = o.items[p.id];
+    if (!q) { h += '<button class="pbtn k-' + p.kind + '" data-act="peProd" data-id="' + p.id + '">' + hkLabel(pi) + esc(p.label) + '<small>' + money(p.price) + '</small></button>'; return; }
+    h += '<div class="pbtn on pq k-' + p.kind + '"><span class="pql" data-act="peProd" data-id="' + p.id + '">' + hkLabel(pi) + esc(p.label) + '</span>' +
+      '<span class="pqs"><button class="pqb" data-act="peStep" data-id="' + p.id + '" data-d="-1" aria-label="меньше">−</button>' +
+      '<button class="pqn" data-act="qtyOther" data-mode="plot" data-id="' + p.id + '">' + q + '</button>' +
+      '<button class="pqb" data-act="peStep" data-id="' + p.id + '" data-d="1" aria-label="больше">+</button></span></div>';
   });
+  h += '<button class="pbtn pnote" data-act="peNote">✎ Примечание' + (o.note ? '<small style="color:#7c4a03">' + esc(o.note) + '</small>' : '<small>если нужно</small>') + '</button>';
   h += '</div>';
-  var sel = Object.keys(o.items);
-  if (sel.length) {
-    h += '<h3>Количество</h3>';
-    sel.forEach(function (id) {
-      var q = o.items[id];
-      h += '<div class="qline"><div class="lbl">' + esc(plabel(id)) + '</div><div class="seg">';
-      h += qtyButtons(1, q, 'peQty', id, 'plot') + '</div></div>';
-    });
-  }
-  h += '<div style="margin-top:10px"><button class="btn sm" data-act="peNote">✎ Примечание' + (o.note ? '' : ' (если нужно)') + '</button>' + (o.note ? ' <span class="small" style="color:#7c4a03">' + esc(o.note) + '</span>' : '') + '</div>';
   h += '<div class="acts">' + (o.pid ? '<button class="btn danger" data-act="peDel">Удалить</button>' : '<button class="btn" data-act="ovClose">Отмена</button>') +
     (o.pid ? '' : '<button class="btn" data-act="peSave" data-more="1">Готово + ещё</button>') + '<button class="btn primary" data-act="peSave">Готово</button></div>';
   return h;
@@ -846,6 +859,7 @@ A.editPlot = function (d) {
 A.pePlot = function (d) { topOv().plot = +d.n; renderOv(); };
 A.peProd = function (d) { var o = topOv(); if (o.items[d.id]) delete o.items[d.id]; else o.items[d.id] = 1; renderOv(); };
 A.peQty = function (d) { topOv().items[d.id] = +d.q; renderOv(); };
+A.peStep = function (d) { var o = topOv(), q = (o.items[d.id] || 0) + (+d.d); if (q > 0) o.items[d.id] = q; else delete o.items[d.id]; o.lastId = d.id; renderOv(); };
 // кнопки количества: from..«до» из настроек; число больше — отдельной выбранной кнопкой; «Другое» — набрать вручную
 function qtyButtons(from, q, act, id, mode) {
   var h = '', max = S().maxQty;
@@ -1062,7 +1076,20 @@ A.stStep = function (d) {
   if (k === 'plots' || k === 'groupNums') v = Math.min(60, Math.max(1, v)); else v = Math.min(10, Math.max(1, v));
   s[k] = v; save(); render();
 };
-function keepScreen() { if (HAS_ANDROID) { try { Android.keepScreenOn(!!S().keepOn); } catch (e) {} } }
+// «Экран не гаснет»: Android — через приложение; iPhone и браузеры — Wake Lock (Safari 16.4+; на значке «Домой» — iOS 18.4+).
+// Браузер снимает блокировку, когда вкладку свернули, — при возврате и при любом нажатии просим снова.
+var WAKE_OK = !HAS_ANDROID && 'wakeLock' in navigator, wakeLk = null, wakeAsk = false;
+function keepScreen() {
+  if (HAS_ANDROID) { try { Android.keepScreenOn(!!S().keepOn); } catch (e) {} return; }
+  if (!WAKE_OK) return;
+  if (S().keepOn && document.visibilityState === 'visible') {
+    if (wakeLk || wakeAsk) return;
+    wakeAsk = true;
+    navigator.wakeLock.request('screen').then(function (l) { wakeAsk = false; wakeLk = l; l.addEventListener('release', function () { wakeLk = null; }); }, function () { wakeAsk = false; });
+  } else if (wakeLk) { var l = wakeLk; wakeLk = null; l.release().catch(function () {}); }
+}
+document.addEventListener('visibilitychange', keepScreen);
+document.addEventListener('click', function () { if (WAKE_OK && !wakeLk) keepScreen(); }, true);
 
 // ---------------- отправка файлов ----------------
 function b64(u8) { var s = '', CH = 0x8000; for (var i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s); }
@@ -1169,7 +1196,9 @@ function vStats() {
   var line = function (a, b, cls) { return '<div class="stl' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><b>' + b + '</b></div>'; };
   var h = '<h4>📊 Итоги съёмки</h4><div class="sub">' + esc(shootTitle(sh)) + '</div>';
   h += '<div class="stbox">' + line('Без общих', money(T.sum)) + line('Общие (' + T.obQty + ' шт)', money(T.ob)) + line('Общий чек', money(T.sum + T.ob), 'tot') +
-    (T.pend ? '<div class="muted small" style="margin-top:4px">Из суммы без общих уже снято на ' + money(T.sumShot) + ', ещё не снято сюжетов: ' + T.pend + '</div>' : '') + '</div>';
+    (T.pend ? line('<span class="muted">· снято (' + T.shot + ' ' + plural(T.shot, 'сюжет', 'сюжета', 'сюжетов') + ')</span>', money(T.sumShot), 'ind') +
+      line('<span class="muted">· не снято (' + T.pend + ' ' + plural(T.pend, 'сюжет', 'сюжета', 'сюжетов') + ')</span>', money(T.sum - T.sumShot), 'ind pend') +
+      '<div class="muted small" style="margin-top:4px">«Без общих», выручка и «Чистыми» посчитаны по всему заказу, вместе с неснятыми сюжетами.</div>' : '') + '</div>';
   // заработок: выручка − печать − статьи расходов (из настроек) − расходы этой съёмки
   var C = shootCosts(sh, T);
   var bl = function (l) { return '<button class="stl neg" data-act="' + l.act + '" data-id="' + l.id + '"><span>' + esc(l.name) + '<br><span class="muted small">' + esc(l.sub) + ' <span class="ed">✎</span></span></span><b>− ' + money(l.m) + '</b></button>'; };
